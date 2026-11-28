@@ -92,7 +92,7 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                             priority
                             className="object-cover"
                         />
-                        <div className="absolute inset-0 bg-linear-to-t from-neutral-950 via-neutral-950/50 to-transparent bg-blend-multiply" />
+                        <div className="absolute inset-0 bg-linear-to-t from-neutral-950 via-neutral-950/65 to-transparent bg-blend-multiply" />
                     </div>
                 ) : race.track?.thumbnail?.asset?.url ? (
                     <div className="absolute inset-0">
@@ -103,7 +103,7 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                             priority
                             className="object-cover"
                         />
-                        <div className="absolute inset-0 bg-linear-to-t from-neutral-950 via-neutral-950/50 to-transparent" />
+                        <div className="absolute inset-0 bg-linear-to-t from-neutral-950 via-neutral-950/65 to-transparent" />
                     </div>
                 ) : (
                     <div className="absolute inset-0 bg-slate-800" />
@@ -144,8 +144,15 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                                 <span className="pt-0.5">{race.raceCategory === 'endurance' ? 'NM Langløp' : 'Racing NM'}</span>
                             </span>
                         )}
-                        <span className="flex items-center gap-2 text-neutral-300 font-conthrax text-sm tracking-wider md:ml-auto">
-                            <CalendarBlank size={18} />
+                    </div>
+
+                    <h1 className="text-2xl sm:text-4xl lg:text-5xl font-conthrax text-white uppercase tracking-wider leading-tight wrap-break-word drop-shadow-lg">
+                        {race.title}
+                    </h1>
+
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-3">
+                        <p className="flex items-center gap-2 text-lg md:text-2xl font-conthrax text-white uppercase tracking-wider drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+                            <CalendarBlank size={22} weight="fill" className={isPractice ? "text-sky-400 shrink-0" : race.raceCategory === 'endurance' ? "text-violet-400 shrink-0" : "text-brand-red shrink-0"} />
                             {(() => {
                                 if (isDateTbd || !race.date) {
                                     return race.dateLabel || 'Dato kommer';
@@ -157,30 +164,23 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
 
                                 if (end && start.getTime() !== end.getTime()) {
                                     if (start.getMonth() === end.getMonth()) {
-                                        // Samme måned, f.eks 18-19 april 2026
-                                        return `${start.getDate()}–${end.getDate()} ${monthStr} ${year}`;
+                                        return `${start.getDate()}.–${end.getDate()}. ${monthStr} ${year}`;
                                     } else {
-                                        // Ulik måned, f.eks 30 august - 1 september 2026
                                         const endMonthStr = end.toLocaleDateString('no-NB', { month: 'long' });
-                                        return `${start.getDate()} ${monthStr} – ${end.getDate()} ${endMonthStr} ${end.getFullYear()}`;
+                                        return `${start.getDate()}. ${monthStr} – ${end.getDate()}. ${endMonthStr} ${end.getFullYear()}`;
                                     }
                                 }
 
-                                // Én dag
-                                return `${start.getDate()} ${monthStr} ${year}`;
+                                return `${start.getDate()}. ${monthStr} ${year}`;
                             })()}
-                        </span>
-                    </div>
-
-                    <h1 className="text-2xl sm:text-4xl lg:text-5xl font-conthrax text-white uppercase tracking-wider leading-tight wrap-break-word drop-shadow-lg">
-                        {race.title}
-                    </h1>
-                    {race.track?.name && (
-                        <p className="flex items-center gap-2 mt-3 text-lg md:text-2xl font-conthrax text-neutral-300 uppercase tracking-wider drop-shadow-md">
-                            <MapPin size={22} weight="fill" className={isPractice ? "text-sky-400 shrink-0" : race.raceCategory === 'endurance' ? "text-violet-400 shrink-0" : "text-brand-red shrink-0"} />
-                            {race.track.name}
                         </p>
-                    )}
+                        {race.track?.name && (
+                            <p className="flex items-center gap-2 text-lg md:text-2xl font-conthrax text-neutral-200 uppercase tracking-wider drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+                                <MapPin size={22} weight="fill" className={isPractice ? "text-sky-400 shrink-0" : race.raceCategory === 'endurance' ? "text-violet-400 shrink-0" : "text-brand-red shrink-0"} />
+                                {race.track.name}
+                            </p>
+                        )}
+                    </div>
                     <div className="flex flex-wrap items-center gap-3 mt-3">
                         {(race.shortInfo || (!isPractice && race.raceCategory === 'endurance')) && (
                             <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900/80 backdrop-blur-md border border-slate-700/80 text-sm md:text-base text-slate-200 font-medium shadow-md">
