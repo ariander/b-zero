@@ -44,25 +44,6 @@ export default function CarRegistry({ cars }: Props) {
     const [searchQuery, setSearchQuery] = useState('');
     const [modelFilter, setModelFilter] = useState<ModelFilter>('all');
 
-    const stats = useMemo(() => {
-        let c1 = 0;
-        let aygo = 0;
-        let p107 = 0;
-
-        for (const car of cars) {
-            if (car.carModel === 'Citroën C1') c1++;
-            else if (car.carModel === 'Toyota Aygo') aygo++;
-            else if (car.carModel === 'Peugeot 107') p107++;
-        }
-
-        return {
-            total: cars.length,
-            c1,
-            aygo,
-            p107,
-        };
-    }, [cars]);
-
     const normalizedQuery = searchQuery.trim().replace(/^#/, '').toLowerCase();
 
     const filteredCars = useMemo(() => {
@@ -101,34 +82,6 @@ export default function CarRegistry({ cars }: Props) {
 
     return (
         <div className="space-y-8">
-            {/* Summary Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
-                    <p className="text-xs font-conthrax uppercase tracking-wider text-slate-500 mb-1">
-                        Bygde biler totalt
-                    </p>
-                    <p className="text-3xl font-conthrax text-slate-900">{stats.total}</p>
-                </div>
-                <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
-                    <p className="text-xs font-conthrax uppercase tracking-wider text-slate-500 mb-1">
-                        Citroën C1
-                    </p>
-                    <p className="text-3xl font-conthrax text-slate-800">{stats.c1}</p>
-                </div>
-                <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
-                    <p className="text-xs font-conthrax uppercase tracking-wider text-slate-500 mb-1">
-                        Toyota Aygo
-                    </p>
-                    <p className="text-3xl font-conthrax text-brand-red">{stats.aygo}</p>
-                </div>
-                <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
-                    <p className="text-xs font-conthrax uppercase tracking-wider text-slate-500 mb-1">
-                        Peugeot 107
-                    </p>
-                    <p className="text-3xl font-conthrax text-blue-700">{stats.p107}</p>
-                </div>
-            </div>
-
             {/* Search & Model Filter */}
             <div className="bg-white rounded-2xl p-5 md:p-6 border border-slate-200 shadow-sm space-y-4">
                 <div className="relative">
