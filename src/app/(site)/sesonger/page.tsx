@@ -12,6 +12,8 @@ export interface Race {
     season: number;
     date: string;
     endDate?: string;
+    eventType?: 'race' | 'practice';
+    shortInfo?: string;
     raceCategory?: 'racing' | 'rally';
     isNM?: boolean;
     mainImage: {
@@ -52,7 +54,7 @@ export default async function SesongerPage() {
                             Terminliste
                         </h1>
                         <p className="text-xl text-neutral-300 max-w-2xl">
-                            Her finner du kommende og gjennomførte løp, fordelt på sesong. Gjenopplev sesongenes høydepunkter, les løpsrapportene og se alle bildene fra depotet og asfalten.
+                            Her finner du kommende og gjennomførte løp og treningsdager, fordelt på sesong. Gjenopplev sesongenes høydepunkter, les løpsrapportene og se alle bildene fra depotet og asfalten.
                         </p>
                     </div>
 
@@ -65,7 +67,7 @@ export default async function SesongerPage() {
                             <h3 className="text-white font-conthrax text-sm leading-tight">Gå aldri glipp av<br />et B-Zero løp!</h3>
                         </div>
                         <p className="text-sm text-slate-400 mb-4">
-                            Synkroniser kalenderen din automatisk med fremtidige løp og endringer i terminlisten.
+                            Synkroniser kalenderen din automatisk med fremtidige løp, treningsdager og endringer i terminlisten.
                         </p>
                         <SubscribeCalendarButton />
                     </div>

@@ -8,12 +8,12 @@ const seasonList = Array.from(
 
 export const raceType = defineType({
     name: 'race',
-    title: 'Løp',
+    title: 'Løp & Trening',
     type: 'document',
     fields: [
         defineField({
             name: 'title',
-            title: 'Tittel (F.eks. NM Vålerbanen)',
+            title: 'Tittel (F.eks. NM Vålerbanen eller Vårtrening Rudskogen)',
             type: 'string',
             validation: (rule) => rule.required(),
         }),
@@ -25,6 +25,21 @@ export const raceType = defineType({
                 source: 'title',
             },
             validation: (rule) => rule.required(),
+        }),
+        defineField({
+            name: 'eventType',
+            title: 'Arrangementstype',
+            description: 'Velg om dette er et tellende løp eller en treningsdag / trackday.',
+            type: 'string',
+            options: {
+                list: [
+                    { title: 'Løp', value: 'race' },
+                    { title: 'Treningsdag / Trackday', value: 'practice' }
+                ],
+                layout: 'radio'
+            },
+            validation: (rule) => rule.required(),
+            initialValue: 'race'
         }),
         defineField({
             name: 'raceCategory',
@@ -46,6 +61,7 @@ export const raceType = defineType({
             description: 'Kryss av her for å vise Racing NM logoen på dette løpet',
             type: 'boolean',
             initialValue: false,
+            hidden: ({ document }) => document?.eventType === 'practice',
         }),
         defineField({
             name: 'season',
@@ -75,12 +91,18 @@ export const raceType = defineType({
         defineField({
             name: 'endDate',
             title: 'Sluttdato',
-            description: 'Valgfritt. La stå tom om løpet kun er én dag.',
+            description: 'Valgfritt. La stå tom om arrangementet kun er én dag.',
             type: 'date',
         }),
         defineField({
+            name: 'shortInfo',
+            title: 'Kort info / Tidspunkt (Valgfritt)',
+            description: 'F.eks. "Kl. 09:00–16:00 • Arrangør: KNA" eller "Åpen for prøveskilt". Vises på kortet i terminlisten og på detaljsiden.',
+            type: 'string',
+        }),
+        defineField({
             name: 'mainImage',
-            title: 'Hovedbilde (Cover for løpet)',
+            title: 'Hovedbilde (Cover)',
             description: 'Valgfritt. Hvis tomt, brukes banens thumbnail-bilde.',
             type: 'image',
             options: {
@@ -89,7 +111,7 @@ export const raceType = defineType({
         }),
         defineField({
             name: 'report',
-            title: 'Løpsrapport',
+            title: 'Løpsrapport / Praktisk informasjon',
             type: 'array',
             of: [{ type: 'block' }, { type: 'image' }],
         }),
@@ -150,13 +172,17 @@ export const raceType = defineType({
         select: {
             title: 'title',
             season: 'season',
+            eventType: 'eventType',
+            raceCategory: 'raceCategory',
             media: 'mainImage',
         },
         prepare(selection) {
-            const { title, season, media } = selection
+            const { title, season, eventType, raceCategory, media } = selection
+            const typeLabel = eventType === 'practice' ? 'Trening' : 'Løp'
+            const catLabel = raceCategory === 'rally' ? 'Rally' : 'Racing'
             return {
                 title: title,
-                subtitle: `Sesong: ${season}`,
+                subtitle: `${season} • ${typeLabel} (${catLabel})`,
                 media: media,
             }
         },

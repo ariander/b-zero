@@ -2,7 +2,7 @@ import { getRaceBySlug } from "@/sanity/lib/client";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Images, Notebook, Link as LinkIcon, CaretRight, CalendarBlank, MapPin } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, Images, Link as LinkIcon, CaretRight, CalendarBlank, MapPin, Info } from "@phosphor-icons/react/dist/ssr";
 import { CustomPortableText } from "@/components/CustomPortableText";
 import type { Metadata, ResolvingMetadata } from 'next';
 import { RaceGallery } from "@/components/RaceGallery";
@@ -20,16 +20,19 @@ export async function generateMetadata(
 
     if (!race) {
         return {
-            title: 'Løp ikke funnet | B-Zero Racing',
+            title: 'Arrangement ikke funnet | B-Zero Racing',
         }
     }
 
-    let description = 'Informasjon om løp for B-Zero Racing.';
+    const isPractice = race.eventType === 'practice';
+    let description = isPractice
+        ? 'Informasjon om treningsdag for B-Zero.'
+        : 'Informasjon om løp for B-Zero Racing.';
     if (race.report) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         description = race.report?.filter((block: any) => block._type === 'block' && block.children).map((block: any) => block.children.map((child: any) => child.text).join('')).join(' ').substring(0, 160);
     } else if (race.track?.name) {
-        description = `Løp på ${race.track.name} i sesong ${race.season}.`;
+        description = `${isPractice ? 'Treningsdag' : 'Løp'} på ${race.track.name} i sesong ${race.season}.`;
     }
 
     const previousImages = (await parent).openGraph?.images || []
@@ -55,10 +58,12 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
         notFound();
     }
 
+    const isPractice = race.eventType === 'practice';
+
     // Combine standard gallery images with approved submitted images
     const allGalleryImages = [
         ...(race.gallery || []),
-        ...(race.submittedImages?.map((s: any) => ({
+        ...(race.submittedImages?.map((s: { image?: Record<string, unknown>; submitterName?: string }) => ({
             ...s.image,
             alt: s.submitterName ? `Foto: ${s.submitterName}` : 'Innsendt publikumsbilde'
         })) || [])
@@ -103,6 +108,11 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                         <span className="bg-brand-red text-white px-3 py-1 rounded-sm font-conthrax text-xs tracking-widest uppercase shadow-md">
                             Sesong {race.season}
                         </span>
+                        {isPractice && (
+                            <span className="bg-sky-500 text-slate-950 px-3 py-1 rounded-sm font-conthrax text-xs tracking-widest uppercase shadow-md">
+                                Treningsdag
+                            </span>
+                        )}
                         {race.raceCategory === 'rally' ? (
                             <span className="bg-amber-500 text-slate-900 px-3 py-1 rounded-sm font-conthrax text-xs tracking-widest uppercase shadow-md">
                                 Rally
@@ -112,7 +122,7 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                                 Racing
                             </span>
                         )}
-                        {race.isNM && (
+                        {!isPractice && race.isNM && (
                             <span className="bg-white text-slate-900 px-3 py-1 rounded-sm font-conthrax text-xs tracking-widest uppercase shadow-md flex items-center gap-1.5 h-6">
                                 <div className="relative w-4 h-4">
                                     <Image src="/LOGONM.avif" alt="Racing NM" fill className="object-contain" unoptimized />
@@ -150,8 +160,14 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                     </h1>
                     {race.track?.name && (
                         <p className="flex items-center gap-2 mt-3 text-lg md:text-2xl font-conthrax text-neutral-300 uppercase tracking-wider drop-shadow-md">
-                            <MapPin size={22} weight="fill" className="text-brand-red shrink-0" />
+                            <MapPin size={22} weight="fill" className={isPractice ? "text-sky-400 shrink-0" : "text-brand-red shrink-0"} />
                             {race.track.name}
+                        </p>
+                    )}
+                    {race.shortInfo && (
+                        <p className="inline-flex items-center gap-2 mt-3 px-3.5 py-1.5 rounded-lg bg-slate-900/80 backdrop-blur-md border border-slate-700/80 text-sm md:text-base text-slate-200 font-medium shadow-md">
+                            <Info size={18} weight="fill" className="text-sky-400 shrink-0" />
+                            {race.shortInfo}
                         </p>
                     )}
                 </div>
@@ -348,7 +364,9 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
 
                             {race.relatedPosts && race.relatedPosts.length > 0 && (
                                 <div className={race.links && race.links.length > 0 || new Date(race.date) > new Date() ? "mt-8 pt-8 border-t border-slate-700" : ""}>
-                                    <h3 className="text-lg font-conthrax uppercase tracking-wider text-slate-300 mb-6">Siste nyhetsartikler for dette løpet</h3>
+                                    <h3 className="text-lg font-conthrax uppercase tracking-wider text-slate-300 mb-6">
+                                        Siste nyhetsartikler for {isPractice ? 'denne treningsdagen' : 'dette løpet'}
+                                    </h3>
                                     <ul className="space-y-4">
                                         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                                         {race.relatedPosts.map((post: any, idx: number) => (

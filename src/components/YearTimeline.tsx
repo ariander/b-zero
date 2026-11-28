@@ -8,6 +8,8 @@ export interface Race {
     season: number;
     date: string;
     endDate?: string;
+    eventType?: 'race' | 'practice';
+    shortInfo?: string;
     raceCategory?: 'racing' | 'rally';
     trackName?: string;
     mainImage: {
@@ -52,13 +54,21 @@ export default function YearTimeline({ races, year, title, hideSubheadings, comp
     const renderTrack = (title: string, trackRaces: Race[], isRally: boolean) => {
         if (trackRaces.length === 0) return null;
 
+        const raceCount = trackRaces.filter(r => r.eventType !== 'practice').length;
+        const practiceCount = trackRaces.filter(r => r.eventType === 'practice').length;
+        const countLabel = raceCount > 0 && practiceCount > 0
+            ? `${raceCount} LØP • ${practiceCount} TRENING`
+            : practiceCount > 0
+                ? `${practiceCount} TRENING`
+                : `${raceCount} LØP`;
+
         return (
             <div className="mb-8 last:mb-0">
                 {!hideSubheadings && (
                     <h3 className="text-sm font-conthrax text-slate-300 mb-4 uppercase flex items-center justify-between gap-3">
                         {title}
                         <span className={`text-[10px] px-2 py-0.5 rounded-full ${isRally ? 'bg-amber-500 text-slate-900' : 'bg-slate-300 text-slate-600'}`}>
-                            {trackRaces.length} LØP
+                            {countLabel}
                         </span>
                     </h3>
                 )}
@@ -72,10 +82,13 @@ export default function YearTimeline({ races, year, title, hideSubheadings, comp
                         
                         const isPast = now > end;
                         const isOngoing = now >= start && now <= end;
+                        const isPractice = race.eventType === 'practice';
 
                         const dotColor = isOngoing 
                             ? 'bg-emerald-400 border-emerald-950 animate-pulse'
-                            : isRally ? 'bg-amber-400 border-amber-900' : 'bg-brand-red border-red-950';
+                            : isPractice
+                                ? 'bg-sky-400 border-sky-950'
+                                : isRally ? 'bg-amber-400 border-amber-900' : 'bg-brand-red border-red-950';
                         const textColor = isPast ? 'text-slate-500' : 'text-slate-200';
 
                         return (
@@ -113,6 +126,11 @@ export default function YearTimeline({ races, year, title, hideSubheadings, comp
                                     </div>
                                     <div className={`text-sm font-conthrax ${compact ? 'min-w-0' : 'line-clamp-2'} ${isPast ? 'text-slate-600' : 'text-slate-400 group-hover:text-white'} transition-colors flex items-center gap-1.5 flex-wrap`}>
                                         <span>{race.title}</span>
+                                        {isPractice && (
+                                            <span className={`text-[10px] font-bold font-sans shrink-0 whitespace-nowrap px-2 py-0.5 rounded-md border uppercase tracking-wider ${isPast ? 'bg-slate-800/70 text-slate-500 border-slate-700/70' : 'bg-sky-500/15 text-sky-300 border-sky-500/30'}`}>
+                                                Trening
+                                            </span>
+                                        )}
                                         {compact && race.trackName && (
                                             <span className={`font-sans text-xs font-normal ${isPast ? 'text-slate-600' : 'text-slate-500'}`}>
                                                 {race.trackName}

@@ -113,7 +113,7 @@ export async function getSeasonDocuments() {
   `, {}, { next: { tags: ['season'] } });
 }
 
-// Henter alle løp sortert på sesong og dato
+// Henter alle løp og treningsdager sortert på sesong og dato
 export async function getSeasons() {
   return client.fetch(`
     *[_type == "race"] | order(date desc) {
@@ -123,6 +123,8 @@ export async function getSeasons() {
       season,
       date,
       endDate,
+      eventType,
+      shortInfo,
       raceCategory,
       isNM,
       mainImage {
@@ -147,8 +149,8 @@ export async function getUpcomingRaces() {
   const today = new Date().toISOString().split('T')[0];
   return client.fetch(`
     {
-      "racing": *[_type == "race" && raceCategory == "racing" && (date >= $today || (defined(endDate) && endDate >= $today))] | order(date asc)[0] {
-        _id, title, slug, date, endDate, raceCategory, isNM,
+      "racing": *[_type == "race" && (!defined(eventType) || eventType != "practice") && raceCategory == "racing" && (date >= $today || (defined(endDate) && endDate >= $today))] | order(date asc)[0] {
+        _id, title, slug, date, endDate, eventType, raceCategory, isNM,
         "trackName": track->name,
         links[] {
           title,
@@ -156,8 +158,8 @@ export async function getUpcomingRaces() {
           "fileUrl": file.asset->url
         }
       },
-      "rally": *[_type == "race" && raceCategory == "rally" && (date >= $today || (defined(endDate) && endDate >= $today))] | order(date asc)[0] {
-        _id, title, slug, date, endDate, raceCategory, isNM,
+      "rally": *[_type == "race" && (!defined(eventType) || eventType != "practice") && raceCategory == "rally" && (date >= $today || (defined(endDate) && endDate >= $today))] | order(date asc)[0] {
+        _id, title, slug, date, endDate, eventType, raceCategory, isNM,
         "trackName": track->name,
         links[] {
           title,
@@ -175,7 +177,7 @@ export async function getCalendarYear(): Promise<number> {
   return latestSeason || 2027;
 }
 
-// Henter ALLE løp for angitt sesongår (eller nyeste sesong / 2027)
+// Henter ALLE løp og treningsdager for angitt sesongår (eller nyeste sesong / 2027)
 export async function getCurrentYearRaces(targetYear?: number) {
   return client.fetch(`
     *[_type == "race" && season == coalesce($targetYear, *[_type == "season"] | order(year desc)[0].year, 2027)] | order(date asc) {
@@ -184,6 +186,8 @@ export async function getCurrentYearRaces(targetYear?: number) {
       slug,
       date,
       endDate,
+      eventType,
+      shortInfo,
       raceCategory,
       isNM,
       "trackName": track->name
@@ -191,7 +195,7 @@ export async function getCurrentYearRaces(targetYear?: number) {
   `, { targetYear: targetYear ?? null }, { next: { tags: ['race', 'track'] } });
 }
 
-// Henter et spesifikt løp (inklusive galleri og referat) basert på slug
+// Henter et spesifikt løp / treningsdag (inklusive galleri og referat) basert på slug
 export async function getRaceBySlug(slug: string) {
   return client.fetch(
     `
@@ -202,6 +206,8 @@ export async function getRaceBySlug(slug: string) {
       season,
       date,
       endDate,
+      eventType,
+      shortInfo,
       raceCategory,
       isNM,
       mainImage {

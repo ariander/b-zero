@@ -33,14 +33,26 @@ export async function GET() {
                 0
             ];
 
+            const isPractice = race.eventType === 'practice';
+            const catLabel = race.raceCategory === 'rally' ? 'Rally' : 'Racing';
+            const title = isPractice
+                ? (race.title ? `B-Zero Trening (${catLabel}): ${race.title}` : `B-Zero ${catLabel} Treningsdag`)
+                : (race.title ? `B-Zero ${catLabel}: ${race.title}` : `B-Zero ${catLabel} Løp`);
+
+            const descParts = [
+                isPractice ? `B-Zero ${catLabel} – Treningsdag` : `B-Zero ${catLabel}`,
+                race.shortInfo ? race.shortInfo : null,
+                `Les mer om ${isPractice ? 'treningsdagen' : 'løpet'} på: https://bzero.no/sesonger/${race.slug.current}`
+            ].filter(Boolean);
+
             return {
-                title: race.title ? `B-Zero ${race.raceCategory === 'rally' ? 'Rally' : 'Racing'}: ${race.title}` : `B-Zero ${race.raceCategory === 'rally' ? 'Rally' : 'Racing'} Løp`,
+                title,
                 start: startArray,
                 end: endArray,
-                description: `B-Zero ${race.raceCategory === 'rally' ? 'Rally' : 'Racing'}\n\nLes mer om løpet på: https://bzero.no/sesonger/${race.slug.current}`,
+                description: descParts.join('\n\n'),
                 location: race.track?.name || 'Bane ikke annonsert ennå',
                 url: `https://bzero.no/sesonger/${race.slug.current}`,
-                categories: ['B-Zero', race.raceCategory === 'rally' ? 'Rally' : 'Racing'],
+                categories: isPractice ? ['B-Zero', catLabel, 'Trening'] : ['B-Zero', catLabel],
                 status: 'CONFIRMED',
                 busyStatus: 'BUSY',
                 organizer: { name: 'B-Zero Racing', email: 'post@bzero.no' }

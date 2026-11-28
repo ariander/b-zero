@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { FlagCheckered, FilePdf, CheckCircle, MapPin, MagnifyingGlass } from "@phosphor-icons/react";
+import { FlagCheckered, Gauge, FilePdf, CheckCircle, MapPin, MagnifyingGlass, Info } from "@phosphor-icons/react";
 import type { Race } from '@/app/(site)/sesonger/page';
 
 interface SeasonDoc {
@@ -24,6 +24,7 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
     // State for filters
     const [searchQuery, setSearchQuery] = useState('');
     const [categoryFilter, setCategoryFilter] = useState<'all' | 'racing' | 'rally'>('all');
+    const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'race' | 'practice'>('all');
     const [hidePastRaces, setHidePastRaces] = useState(false);
 
     // Track if component has mounted to avoid hydration mismatch with localStorage
@@ -40,11 +41,15 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setIsMounted(true);
         const savedCategory = localStorage.getItem('bzero-race-category');
+        const savedEventType = localStorage.getItem('bzero-event-type');
         const savedHidePast = localStorage.getItem('bzero-hide-past');
 
 
         if (savedCategory === 'all' || savedCategory === 'racing' || savedCategory === 'rally') {
             setCategoryFilter(savedCategory);
+        }
+        if (savedEventType === 'all' || savedEventType === 'race' || savedEventType === 'practice') {
+            setEventTypeFilter(savedEventType);
         }
         if (savedHidePast === 'true') {
             setHidePastRaces(true);
@@ -55,8 +60,9 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
     useEffect(() => {
         if (!isMounted) return;
         localStorage.setItem('bzero-race-category', categoryFilter);
+        localStorage.setItem('bzero-event-type', eventTypeFilter);
         localStorage.setItem('bzero-hide-past', hidePastRaces.toString());
-    }, [categoryFilter, hidePastRaces, isMounted]);
+    }, [categoryFilter, eventTypeFilter, hidePastRaces, isMounted]);
 
     // Apply filters
     const filteredRaces = initialRaces.filter(race => {
@@ -74,14 +80,22 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
             if (raceCat !== categoryFilter) return false;
         }
 
-        // 3. Search Query Filter
+        // 3. Event Type Filter (Løp vs Trening)
+        if (eventTypeFilter !== 'all') {
+            const evType = race.eventType || 'race';
+            if (evType !== eventTypeFilter) return false;
+        }
+
+        // 4. Search Query Filter
         if (searchQuery.trim() !== '') {
             const query = searchQuery.toLowerCase();
             const matchTitle = race.title.toLowerCase().includes(query);
             const matchTrack = race.track?.name.toLowerCase().includes(query) || false;
             const matchYear = race.season.toString().includes(query);
+            const matchInfo = race.shortInfo?.toLowerCase().includes(query) || false;
+            const matchPracticeKeyword = race.eventType === 'practice' && ('treningsdag'.includes(query) || 'trackday'.includes(query));
 
-            if (!matchTitle && !matchTrack && !matchYear) return false;
+            if (!matchTitle && !matchTrack && !matchYear && !matchInfo && !matchPracticeKeyword) return false;
         }
 
         return true;
@@ -119,10 +133,10 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
         <div className="space-y-8">
 
             {/* Filter Controls */}
-            <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700/50 p-2 md:p-4 -mx-4 rounded-3xl shadow-xl flex flex-col lg:flex-row gap-6 lg:items-center justify-between z-40">
+            <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700/50 p-3 md:p-4 -mx-4 rounded-3xl shadow-xl flex flex-col xl:flex-row gap-4 xl:items-center justify-between z-40">
 
                 {/* Search */}
-                <div className="relative flex-1 max-w-md">
+                <div className="relative flex-1 xl:max-w-xs">
                     <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
                         <MagnifyingGlass size={20} className="text-slate-400" />
                     </div>
@@ -131,30 +145,30 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                         placeholder="Søk på tittel, bane eller år..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full bg-slate-950/50 border border-slate-700 text-slate-100 rounded-2xl pl-12 pr-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-brand-red focus:border-transparent placeholder-slate-500 transition-all font-light"
+                        className="w-full bg-slate-950/50 border border-slate-700 text-slate-100 rounded-2xl pl-12 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-red focus:border-transparent placeholder-slate-500 transition-all font-light text-sm"
                     />
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-6 lg:items-center">
-                    {/* Category Tabs */}
+                <div className="flex flex-col md:flex-row flex-wrap gap-3 md:items-center">
+                    {/* Category Tabs (Racing / Rally) */}
                     <div className="grid grid-cols-3 bg-slate-950/50 p-1.5 rounded-2xl border border-slate-700/50 relative">
                         <button
                             onClick={() => setCategoryFilter('all')}
-                            className={`flex items-center justify-center px-2 sm:px-5 py-2.5 rounded-xl text-sm font-conthrax transition-all duration-300 relative z-10 ${categoryFilter === 'all' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                            className={`flex items-center justify-center px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-conthrax transition-all duration-300 relative z-10 ${categoryFilter === 'all' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                                 }`}
                         >
                             Alle
                         </button>
                         <button
                             onClick={() => setCategoryFilter('racing')}
-                            className={`flex items-center justify-center px-2 sm:px-5 py-2.5 rounded-xl text-sm font-conthrax transition-all duration-300 relative z-10 ${categoryFilter === 'racing' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                            className={`flex items-center justify-center px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-conthrax transition-all duration-300 relative z-10 ${categoryFilter === 'racing' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                                 }`}
                         >
                             Racing
                         </button>
                         <button
                             onClick={() => setCategoryFilter('rally')}
-                            className={`flex items-center justify-center px-2 sm:px-5 py-2.5 rounded-xl text-sm font-conthrax transition-all duration-300 relative z-10 ${categoryFilter === 'rally' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                            className={`flex items-center justify-center px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-conthrax transition-all duration-300 relative z-10 ${categoryFilter === 'rally' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                                 }`}
                         >
                             Rally
@@ -172,8 +186,48 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                         />
                     </div>
 
-                    {/* Past Races Toggle */}
-                    <label className="flex items-center gap-3 cursor-pointer group select-none">
+                    {/* Event Type Tabs (Løp / Trening) */}
+                    <div className="grid grid-cols-3 bg-slate-950/50 p-1.5 rounded-2xl border border-slate-700/50 relative">
+                        <button
+                            onClick={() => setEventTypeFilter('all')}
+                            className={`flex items-center justify-center px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-conthrax transition-all duration-300 relative z-10 ${eventTypeFilter === 'all' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                                }`}
+                        >
+                            Alle
+                        </button>
+                        <button
+                            onClick={() => setEventTypeFilter('race')}
+                            className={`flex items-center justify-center gap-1.5 px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-conthrax transition-all duration-300 relative z-10 ${eventTypeFilter === 'race' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                                }`}
+                        >
+                            <FlagCheckered size={14} weight="fill" className="shrink-0" />
+                            <span>Løp</span>
+                        </button>
+                        <button
+                            onClick={() => setEventTypeFilter('practice')}
+                            className={`flex items-center justify-center gap-1.5 px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-conthrax transition-all duration-300 relative z-10 ${eventTypeFilter === 'practice' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                                }`}
+                        >
+                            <Gauge size={14} weight="fill" className="shrink-0" />
+                            <span>Trening</span>
+                        </button>
+
+                        {/* Animated background pill component */}
+                        <div
+                            className={`absolute inset-y-1.5 left-1.5 w-[calc(33.333%-4px)] rounded-xl shadow-md transition-all duration-300 ease-out z-0 ${
+                                eventTypeFilter === 'practice' ? 'bg-sky-600' : 'bg-slate-700'
+                            }`}
+                            style={{
+                                transform: `translateX(${eventTypeFilter === 'all' ? '0' :
+                                    eventTypeFilter === 'race' ? '100%' :
+                                        '200%'
+                                    })`
+                            }}
+                        />
+                    </div>
+
+                    {/* Past Events Toggle */}
+                    <label className="flex items-center gap-2.5 cursor-pointer group select-none md:ml-1">
                         <div className="relative">
                             <input
                                 type="checkbox"
@@ -181,11 +235,11 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                                 checked={hidePastRaces}
                                 onChange={(e) => setHidePastRaces(e.target.checked)}
                             />
-                            <div className={`block w-14 h-8 rounded-full transition-colors duration-300 ${hidePastRaces ? 'bg-emerald-500' : 'bg-slate-700'}`}></div>
-                            <div className={`absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition-transform duration-300 ease-in-out shadow-sm ${hidePastRaces ? 'translate-x-6' : 'translate-x-0'}`}></div>
+                            <div className={`block w-12 h-7 rounded-full transition-colors duration-300 ${hidePastRaces ? 'bg-emerald-500' : 'bg-slate-700'}`}></div>
+                            <div className={`absolute left-1 top-1 bg-white w-5 h-5 rounded-full transition-transform duration-300 ease-in-out shadow-sm ${hidePastRaces ? 'translate-x-5' : 'translate-x-0'}`}></div>
                         </div>
-                        <span className={`text-sm font-medium transition-colors ${hidePastRaces ? 'text-emerald-400' : 'text-slate-300 group-hover:text-slate-100'}`}>
-                            Skjul gjennomførte løp
+                        <span className={`text-sm font-medium transition-colors whitespace-nowrap ${hidePastRaces ? 'text-emerald-400' : 'text-slate-300 group-hover:text-slate-100'}`}>
+                            Skjul gjennomførte
                         </span>
                     </label>
                 </div>
@@ -200,11 +254,12 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                         Prøv å justere filtrene eller søkeordet ditt.
                     </p>
                     {/* Clear filters button */}
-                    {(searchQuery || categoryFilter !== 'all' || hidePastRaces) && (
+                    {(searchQuery || categoryFilter !== 'all' || eventTypeFilter !== 'all' || hidePastRaces) && (
                         <button
                             onClick={() => {
                                 setSearchQuery('');
                                 setCategoryFilter('all');
+                                setEventTypeFilter('all');
                                 setHidePastRaces(false);
                             }}
                             className="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-full transition-colors font-medium border border-slate-700 hover:border-slate-600"
@@ -246,11 +301,19 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                                     const now = new Date();
                                     const isPast = now > end;
                                     const isOngoing = now >= start && now <= end;
+                                    const isPractice = race.eventType === 'practice';
+                                    const cardBorderClass = isPast
+                                        ? `opacity-85 border-slate-200 hover:shadow-md ${isPractice ? 'hover:border-sky-500/50' : 'hover:border-brand-red/50'}`
+                                        : isOngoing
+                                            ? 'border-emerald-500/50 hover:border-emerald-500 hover:shadow-lg'
+                                            : isPractice
+                                                ? 'border-sky-300 ring-1 ring-sky-500/20 hover:shadow-md hover:border-sky-500'
+                                                : 'border-slate-200 hover:shadow-md hover:border-brand-red/50';
                                     return (
                                         <div key={race._id} className="relative">
                                             {/* Anchor for linking from timeline */}
                                             <div id={race.slug.current} className="absolute -top-32" />
-                                            <Link href={`/sesonger/${race.slug.current}`} className={`group flex flex-col bg-white rounded-2xl overflow-hidden shadow-sm border transition-all duration-300 h-full ${isPast ? 'opacity-85 border-slate-200 hover:shadow-md hover:border-brand-red/50' : isOngoing ? 'border-emerald-500/50 hover:border-emerald-500 hover:shadow-lg' : 'border-slate-200 hover:shadow-md hover:border-brand-red/50'}`}>
+                                            <Link href={`/sesonger/${race.slug.current}`} className={`group flex flex-col bg-white rounded-2xl overflow-hidden shadow-sm border transition-all duration-300 h-full ${cardBorderClass}`}>
                                                 <div className={`relative w-full aspect-4/3 bg-slate-100 overflow-hidden ${isPast ? 'grayscale-50' : ''}`}>
                                                     {isOngoing ? (
                                                         <div className="absolute top-4 left-4 z-20 bg-emerald-950/95 text-emerald-300 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider flex items-center gap-1.5 backdrop-blur-md shadow-md border border-emerald-500/50 animate-pulse">
@@ -260,6 +323,10 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                                                     ) : isPast ? (
                                                         <div className="absolute top-4 left-4 z-20 bg-slate-900/95 text-slate-400 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider flex items-center gap-1.5 backdrop-blur-md shadow-md border border-slate-700">
                                                             <CheckCircle size={14} weight="fill" className="text-emerald-500" /> Avsluttet
+                                                        </div>
+                                                    ) : isPractice ? (
+                                                        <div className="absolute top-4 left-4 z-20 bg-sky-950/90 text-sky-200 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider flex items-center gap-1.5 backdrop-blur-md shadow-md border border-sky-400/50">
+                                                            <Gauge size={14} weight="fill" className="text-sky-400" /> Treningsdag
                                                         </div>
                                                     ) : null}
 
@@ -285,6 +352,10 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                                                             fill
                                                             className="object-cover group-hover:scale-105 transition duration-700"
                                                         />
+                                                    ) : isPractice ? (
+                                                        <div className="absolute inset-0 flex items-center justify-center bg-sky-50 text-sky-400">
+                                                            <Gauge size={48} />
+                                                        </div>
                                                     ) : (
                                                         <div className="absolute inset-0 flex items-center justify-center bg-slate-200 text-slate-400">
                                                             <FlagCheckered size={48} />
@@ -292,7 +363,7 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                                                     )}
 
                                                     {/* Racing NM Logo */}
-                                                    {race.isNM && (
+                                                    {!isPractice && race.isNM && (
                                                         <div className="absolute bottom-3 left-3 z-20 w-14 h-16 bg-white/20 backdrop-blur shadow-lg rounded p-0.5 flex items-center justify-center border border-white/50">
                                                             <Image src="/LOGONM.avif" alt="Racing NM" fill className="object-contain" unoptimized />
                                                         </div>
@@ -336,19 +407,32 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                                                                 </time>
                                                             </div>
 
-                                                            {race.raceCategory === 'rally' ? (
-                                                                <span className="text-[10px] font-conthrax uppercase tracking-wider bg-amber-500 text-slate-900 border border-amber-600 px-2.5 py-1 rounded-md shadow-sm">Rally</span>
-                                                            ) : (
-                                                                <span className="text-[10px] font-conthrax uppercase tracking-wider bg-slate-800 text-white border border-slate-700 px-2.5 py-1 rounded-md shadow-sm">Racing</span>
-                                                            )}
+                                                            <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                                                                {isPractice && (
+                                                                    <span className="text-[10px] font-conthrax uppercase tracking-wider bg-sky-600 text-white border border-sky-700 px-2.5 py-1 rounded-md shadow-sm">
+                                                                        Trening
+                                                                    </span>
+                                                                )}
+                                                                {race.raceCategory === 'rally' ? (
+                                                                    <span className="text-[10px] font-conthrax uppercase tracking-wider bg-amber-500 text-slate-900 border border-amber-600 px-2.5 py-1 rounded-md shadow-sm">Rally</span>
+                                                                ) : (
+                                                                    <span className="text-[10px] font-conthrax uppercase tracking-wider bg-slate-800 text-white border border-slate-700 px-2.5 py-1 rounded-md shadow-sm">Racing</span>
+                                                                )}
+                                                            </div>
                                                         </div>
-                                                        <h3 className="text-xl font-conthrax text-slate-900 group-hover:text-brand-red transition-colors mb-4 line-clamp-2">
+                                                        <h3 className={`text-xl font-conthrax text-slate-900 transition-colors mb-4 line-clamp-2 ${isPractice ? 'group-hover:text-sky-600' : 'group-hover:text-brand-red'}`}>
                                                             {race.title}
                                                         </h3>
-                                                        <div className="mt-auto">
+                                                        <div className="mt-auto space-y-2">
+                                                            {race.shortInfo && (
+                                                                <div className="flex items-center gap-1.5 text-slate-600 text-xs font-medium bg-slate-50 border border-slate-200/80 px-2.5 py-1.5 rounded-lg">
+                                                                    <Info size={14} className={isPractice ? "text-sky-600 shrink-0" : "text-slate-500 shrink-0"} weight="fill" />
+                                                                    <span className="truncate">{race.shortInfo}</span>
+                                                                </div>
+                                                            )}
                                                             {race.track && (
                                                                 <div className="flex items-center gap-1.5 text-slate-500 text-sm font-medium">
-                                                                    <MapPin size={16} className="text-brand-red shrink-0" weight="fill" />
+                                                                    <MapPin size={16} className={isPractice ? "text-sky-600 shrink-0" : "text-brand-red shrink-0"} weight="fill" />
                                                                     <span className="truncate">{race.track.name}</span>
                                                                 </div>
                                                             )}
