@@ -186,8 +186,8 @@ export default function CarRegistry({ cars }: Props) {
                                         className="hover:bg-slate-50 transition-colors"
                                     >
                                         <td className="py-4 px-5">
-                                            <span className="inline-flex items-center justify-center min-w-[3.25rem] px-2.5 py-1 rounded-lg bg-slate-900 text-white font-conthrax text-sm">
-                                                #{car.startNumber}
+                                            <span className="inline-flex items-center justify-center min-w-12 px-2.5 py-1 rounded-lg bg-slate-900 text-white font-sans font-extrabold tabular-nums text-base tracking-wide">
+                                                {car.startNumber}
                                             </span>
                                         </td>
                                         <td className="py-4 px-5 text-base md:text-lg font-bold text-slate-900">
@@ -214,8 +214,8 @@ export default function CarRegistry({ cars }: Props) {
                                 className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between gap-3"
                             >
                                 <div className="flex items-center gap-3 min-w-0">
-                                    <span className="inline-flex items-center justify-center min-w-[3.25rem] px-2.5 py-1.5 rounded-xl bg-slate-900 text-white font-conthrax text-sm shrink-0">
-                                        #{car.startNumber}
+                                    <span className="inline-flex items-center justify-center min-w-12 px-2.5 py-1.5 rounded-xl bg-slate-900 text-white font-sans font-extrabold tabular-nums text-base tracking-wide shrink-0">
+                                        {car.startNumber}
                                     </span>
                                     <div className="min-w-0">
                                         <div className="text-base font-bold text-slate-900 truncate">
