@@ -2,7 +2,7 @@ import { getRaceBySlug } from "@/sanity/lib/client";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Images, Link as LinkIcon, CaretRight, CalendarBlank, MapPin, Info } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, Images, Link as LinkIcon, CaretRight, CalendarBlank, MapPin, Info, Megaphone, ArrowSquareOut } from "@phosphor-icons/react/dist/ssr";
 import { CustomPortableText } from "@/components/CustomPortableText";
 import type { Metadata, ResolvingMetadata } from 'next';
 import { RaceGallery } from "@/components/RaceGallery";
@@ -59,6 +59,16 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
     }
 
     const isPractice = race.eventType === 'practice';
+    const isDateTbd = !race.date || Boolean(race.dateTbd);
+    const isUpcomingOrTbd = isDateTbd || new Date(race.date) > new Date();
+    const cleanSportityCode = race.sportityCode
+        ?.trim()
+        .replace(/^https?:\/\/(?:webapp\.)?sportity\.com\/channel\//i, '')
+        .replace(/\/+$/, '') || '';
+    const sportityUrl = cleanSportityCode
+        ? `https://webapp.sportity.com/channel/${encodeURIComponent(cleanSportityCode)}`
+        : null;
+    const hasLinks = Boolean((race.links && race.links.length > 0) || sportityUrl || race.eventSupportRaceId || race.speedhiveEventId);
 
     // Combine standard gallery images with approved submitted images
     const allGalleryImages = [
@@ -117,6 +127,10 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                             <span className="bg-amber-500 text-slate-900 px-3 py-1 rounded-sm font-conthrax text-xs tracking-widest uppercase shadow-md">
                                 Rally
                             </span>
+                        ) : race.raceCategory === 'endurance' ? (
+                            <span className="bg-violet-600 text-white px-3 py-1 rounded-sm font-conthrax text-xs tracking-widest uppercase shadow-md">
+                                Langløp • 4 timer
+                            </span>
                         ) : (
                             <span className="bg-slate-200 text-slate-800 px-3 py-1 rounded-sm font-conthrax text-xs tracking-widest uppercase shadow-md">
                                 Racing
@@ -125,14 +139,17 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                         {!isPractice && race.isNM && (
                             <span className="bg-white text-slate-900 px-3 py-1 rounded-sm font-conthrax text-xs tracking-widest uppercase shadow-md flex items-center gap-1.5 h-6">
                                 <div className="relative w-4 h-4">
-                                    <Image src="/LOGONM.avif" alt="Racing NM" fill className="object-contain" unoptimized />
+                                    <Image src="/LOGONM.avif" alt="NM" fill className="object-contain" unoptimized />
                                 </div>
-                                <span className="pt-0.5">Racing NM</span>
+                                <span className="pt-0.5">{race.raceCategory === 'endurance' ? 'NM Langløp' : 'Racing NM'}</span>
                             </span>
                         )}
                         <span className="flex items-center gap-2 text-neutral-300 font-conthrax text-sm tracking-wider md:ml-auto">
                             <CalendarBlank size={18} />
                             {(() => {
+                                if (isDateTbd || !race.date) {
+                                    return race.dateLabel || 'Dato kommer';
+                                }
                                 const start = new Date(race.date);
                                 const end = race.endDate ? new Date(race.endDate) : null;
                                 const monthStr = start.toLocaleDateString('no-NB', { month: 'long' });
@@ -155,21 +172,45 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                         </span>
                     </div>
 
-                    <h1 className="text-4xl md:text-6xl lg:text-7xl font-conthrax text-white uppercase tracking-wider drop-shadow-lg">
+                    <h1 className="text-2xl sm:text-4xl lg:text-5xl font-conthrax text-white uppercase tracking-wider leading-tight wrap-break-word drop-shadow-lg">
                         {race.title}
                     </h1>
                     {race.track?.name && (
                         <p className="flex items-center gap-2 mt-3 text-lg md:text-2xl font-conthrax text-neutral-300 uppercase tracking-wider drop-shadow-md">
-                            <MapPin size={22} weight="fill" className={isPractice ? "text-sky-400 shrink-0" : "text-brand-red shrink-0"} />
+                            <MapPin size={22} weight="fill" className={isPractice ? "text-sky-400 shrink-0" : race.raceCategory === 'endurance' ? "text-violet-400 shrink-0" : "text-brand-red shrink-0"} />
                             {race.track.name}
                         </p>
                     )}
-                    {race.shortInfo && (
-                        <p className="inline-flex items-center gap-2 mt-3 px-3.5 py-1.5 rounded-lg bg-slate-900/80 backdrop-blur-md border border-slate-700/80 text-sm md:text-base text-slate-200 font-medium shadow-md">
-                            <Info size={18} weight="fill" className="text-sky-400 shrink-0" />
-                            {race.shortInfo}
-                        </p>
-                    )}
+                    <div className="flex flex-wrap items-center gap-3 mt-3">
+                        {(race.shortInfo || (!isPractice && race.raceCategory === 'endurance')) && (
+                            <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900/80 backdrop-blur-md border border-slate-700/80 text-sm md:text-base text-slate-200 font-medium shadow-md">
+                                <Info size={18} weight="fill" className={isPractice ? "text-sky-400 shrink-0" : "text-violet-400 shrink-0"} />
+                                {race.shortInfo || '4 timers løp • Minimum 2 sjåfører pr. team'}
+                            </p>
+                        )}
+                        {race.colocatedRace && (
+                            <Link
+                                href={`/sesonger/${race.colocatedRace.slug.current}`}
+                                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-violet-950/80 hover:bg-violet-900/90 backdrop-blur-md border border-violet-500/50 hover:border-violet-400 text-sm md:text-base text-violet-100 font-medium shadow-md transition group"
+                            >
+                                <CalendarBlank size={18} weight="fill" className="text-violet-300 shrink-0" />
+                                <span>Kjøres samme helg: <strong className="font-semibold text-white">{race.colocatedRace.title}</strong></span>
+                                <CaretRight size={16} weight="bold" className="text-violet-300 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                            </Link>
+                        )}
+                        {sportityUrl && (
+                            <a
+                                href={sportityUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 backdrop-blur-md border border-slate-700/80 hover:border-brand-red/70 text-sm md:text-base text-slate-200 hover:text-white font-medium shadow-md transition group"
+                            >
+                                <Megaphone size={18} weight="fill" className="text-brand-red shrink-0" />
+                                <span>Sportity kode: <strong className="font-conthrax text-white tracking-wide">{cleanSportityCode}</strong></span>
+                                <ArrowSquareOut size={16} weight="bold" className="text-slate-400 group-hover:text-white transition-colors shrink-0" />
+                            </a>
+                        )}
+                    </div>
                 </div>
             </div>
 
@@ -186,7 +227,7 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                     )}
 
                     {/* Weather Section */}
-                    {race.track?.latitude && race.track?.longitude && (
+                    {!isDateTbd && race.date && race.track?.latitude && race.track?.longitude && (
                         <WeatherWidget
                             latitude={race.track.latitude}
                             longitude={race.track.longitude}
@@ -209,7 +250,7 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                     )}
 
                     {/* Image Uploader */}
-                    {(!race.date || new Date() >= new Date(new Date(race.date).setHours(0, 0, 0, 0))) && (
+                    {(!isDateTbd && race.date && new Date() >= new Date(new Date(race.date).setHours(0, 0, 0, 0))) && (
                         <RaceImageUploader raceId={race._id} />
                     )}
                 </div>
@@ -276,15 +317,33 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                     )}
 
                     {/* Links Section */}
-                    {((race.links && race.links.length > 0) || race.eventSupportRaceId || race.speedhiveEventId || (race.relatedPosts && race.relatedPosts.length > 0) || new Date(race.date) > new Date()) && (
+                    {(hasLinks || (race.relatedPosts && race.relatedPosts.length > 0) || isUpcomingOrTbd) && (
                         <section className="bg-slate-900 text-white p-8 rounded-2xl shadow-md">
                             <div className="flex items-center gap-4 mb-8 border-b border-slate-700 pb-4">
                                 <LinkIcon size={28} weight="bold" className="text-brand-red" />
                                 <h2 className="text-2xl font-conthrax uppercase tracking-wider">Lenker & Filer</h2>
                             </div>
 
-                            {(race.links && race.links.length > 0) || race.eventSupportRaceId || race.speedhiveEventId ? (
+                            {hasLinks ? (
                                 <ul className="space-y-4">
+                                    {sportityUrl && (
+                                        <li>
+                                            <a
+                                                href={sportityUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="flex items-center justify-between p-4 rounded-xl font-semibold transition group border bg-slate-800 hover:bg-slate-700 border-slate-700 hover:border-slate-500"
+                                            >
+                                                <div className="flex flex-col pr-4 flex-1 min-w-0">
+                                                    <span className="truncate">Oppslagstavle (Sportity)</span>
+                                                    <span className="text-xs text-slate-400 font-normal mt-0.5 truncate">
+                                                        Sportity kode: <span className="font-conthrax text-slate-200">{cleanSportityCode}</span>
+                                                    </span>
+                                                </div>
+                                                <CaretRight weight="bold" className="text-brand-red group-hover:translate-x-1 transition-transform shrink-0" />
+                                            </a>
+                                        </li>
+                                    )}
                                     {race.eventSupportRaceId && (
                                         <li>
                                             <a
@@ -356,14 +415,14 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                                         );
                                     })}
                                 </ul>
-                            ) : new Date(race.date) > new Date() ? (
+                            ) : isUpcomingOrTbd ? (
                                 <div className="bg-slate-800 p-6 rounded-xl text-center">
                                     <p className="text-slate-400 font-medium">Mer informasjon kommer så fort vi har det</p>
                                 </div>
                             ) : null}
 
                             {race.relatedPosts && race.relatedPosts.length > 0 && (
-                                <div className={race.links && race.links.length > 0 || new Date(race.date) > new Date() ? "mt-8 pt-8 border-t border-slate-700" : ""}>
+                                <div className={hasLinks || isUpcomingOrTbd ? "mt-8 pt-8 border-t border-slate-700" : ""}>
                                     <h3 className="text-lg font-conthrax uppercase tracking-wider text-slate-300 mb-6">
                                         Siste nyhetsartikler for {isPractice ? 'denne treningsdagen' : 'dette løpet'}
                                     </h3>

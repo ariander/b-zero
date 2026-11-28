@@ -47,7 +47,8 @@ export const raceType = defineType({
             type: 'string',
             options: {
                 list: [
-                    { title: 'Racing (Asfalt)', value: 'racing' },
+                    { title: 'Racing (Ordinær / Sprint)', value: 'racing' },
+                    { title: 'Langløp (4 timer / Team)', value: 'endurance' },
                     { title: 'Rally', value: 'rally' }
                 ],
                 layout: 'radio'
@@ -58,7 +59,7 @@ export const raceType = defineType({
         defineField({
             name: 'isNM',
             title: 'Er dette et NM-løp?',
-            description: 'Kryss av her for å vise Racing NM logoen på dette løpet',
+            description: 'Kryss av her for å vise NM-logoen på dette løpet (gjelder både ordinær NM Racing og NM Langløp).',
             type: 'boolean',
             initialValue: false,
             hidden: ({ document }) => document?.eventType === 'practice',
@@ -85,8 +86,8 @@ export const raceType = defineType({
         defineField({
             name: 'date',
             title: 'Startdato',
+            description: 'Valgfritt hvis dato ikke er klar ennå. Tips: Legg gjerne inn en ca.-dato for å plassere løpet på riktig sted i terminlisten, og kryss av for "Dato er ikke endelig fastsatt" under.',
             type: 'date',
-            validation: (rule) => rule.required(),
         }),
         defineField({
             name: 'endDate',
@@ -95,10 +96,34 @@ export const raceType = defineType({
             type: 'date',
         }),
         defineField({
+            name: 'dateTbd',
+            title: 'Dato er ikke endelig fastsatt (vis "Dato kommer")',
+            description: 'Skjuler selve datoen utad og viser "Dato kommer" (eller valgfri tekst under), men bruker fortsatt eventuell ca.-startdato til å sortere løpet riktig.',
+            type: 'boolean',
+            initialValue: false,
+        }),
+        defineField({
+            name: 'dateLabel',
+            title: 'Valgfri datotekst (f.eks. "Juni – dato kommer")',
+            description: 'La stå tom for å vise "Dato kommer", eller skriv f.eks. "Juni – dato kommer" / "Høst – dato kommer".',
+            type: 'string',
+            hidden: ({ document }) => Boolean(document?.date) && !document?.dateTbd,
+        }),
+        defineField({
             name: 'shortInfo',
             title: 'Kort info / Tidspunkt (Valgfritt)',
-            description: 'F.eks. "Kl. 09:00–16:00 • Arrangør: KNA" eller "Åpen for prøveskilt". Vises på kortet i terminlisten og på detaljsiden.',
+            description: 'F.eks. "Kl. 09:00–16:00 • Arrangør: KNA" eller "4 timers løp • Min. 2 sjåfører". Vises på kortet i terminlisten og på detaljsiden.',
             type: 'string',
+        }),
+        defineField({
+            name: 'relatedRace',
+            title: 'Kjøres samme helg som (Valgfritt)',
+            description: 'Hvis f.eks. NM Langløp og ordinær NM Racing kjøres samme helg på samme bane, kan du koble til det andre løpet her (du trenger kun å legge koblingen på ett av dem).',
+            type: 'reference',
+            to: [{ type: 'race' }],
+            options: {
+                disableNew: true,
+            },
         }),
         defineField({
             name: 'mainImage',
@@ -131,6 +156,12 @@ export const raceType = defineType({
             options: {
                 layout: 'grid',
             }
+        }),
+        defineField({
+            name: 'sportityCode',
+            title: 'Sportity-kode (Oppslagstavle)',
+            description: 'Koden til løpets oppslagstavle i Sportity (f.eks. "Racing27"). Vises med kode på løpssiden og lenker direkte til https://webapp.sportity.com/channel/[kode].',
+            type: 'string',
         }),
         defineField({
             name: 'eventSupportRaceId',
@@ -179,7 +210,7 @@ export const raceType = defineType({
         prepare(selection) {
             const { title, season, eventType, raceCategory, media } = selection
             const typeLabel = eventType === 'practice' ? 'Trening' : 'Løp'
-            const catLabel = raceCategory === 'rally' ? 'Rally' : 'Racing'
+            const catLabel = raceCategory === 'rally' ? 'Rally' : raceCategory === 'endurance' ? 'Langløp' : 'Racing'
             return {
                 title: title,
                 subtitle: `${season} • ${typeLabel} (${catLabel})`,

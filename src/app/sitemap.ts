@@ -32,6 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/baerekraft`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
     { url: `${base}/kontakt`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
     { url: `${base}/leiebors`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.6 },
+    { url: `${base}/bilregister`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.5 },
     { url: `${base}/arskontrollorer`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.4 },
   ]
 

@@ -10,12 +10,22 @@ export interface Race {
     title: string;
     slug: { current: string };
     season: number;
-    date: string;
+    date?: string;
     endDate?: string;
+    dateTbd?: boolean;
+    dateLabel?: string;
     eventType?: 'race' | 'practice';
     shortInfo?: string;
-    raceCategory?: 'racing' | 'rally';
+    sportityCode?: string;
+    raceCategory?: 'racing' | 'endurance' | 'rally';
     isNM?: boolean;
+    colocatedRace?: {
+        _id: string;
+        title: string;
+        slug: { current: string };
+        raceCategory?: 'racing' | 'endurance' | 'rally';
+        eventType?: 'race' | 'practice';
+    } | null;
     mainImage: {
         asset: {
             url: string;

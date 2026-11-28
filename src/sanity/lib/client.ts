@@ -123,10 +123,17 @@ export async function getSeasons() {
       season,
       date,
       endDate,
+      dateTbd,
+      dateLabel,
       eventType,
       shortInfo,
+      sportityCode,
       raceCategory,
       isNM,
+      "colocatedRace": coalesce(
+        relatedRace->{ _id, title, slug, raceCategory, eventType },
+        *[_type == "race" && relatedRace._ref == ^._id][0]{ _id, title, slug, raceCategory, eventType }
+      ),
       mainImage {
         asset->{
           _id,
@@ -146,11 +153,13 @@ export async function getSeasons() {
 }
 
 export async function getUpcomingRaces() {
-  const today = new Date().toISOString().split('T')[0];
+  const now = new Date();
+  const today = now.toISOString().split('T')[0];
+  const currentYear = now.getFullYear();
   return client.fetch(`
     {
-      "racing": *[_type == "race" && (!defined(eventType) || eventType != "practice") && raceCategory == "racing" && (date >= $today || (defined(endDate) && endDate >= $today))] | order(date asc)[0] {
-        _id, title, slug, date, endDate, eventType, raceCategory, isNM,
+      "racing": *[_type == "race" && (!defined(eventType) || eventType != "practice") && (!defined(raceCategory) || raceCategory == "racing") && ((defined(date) && (date >= $today || (defined(endDate) && endDate >= $today))) || ((!defined(date) || dateTbd == true) && season >= $currentYear))] | order(defined(date) desc, date asc)[0] {
+        _id, title, slug, date, endDate, dateTbd, dateLabel, eventType, raceCategory, isNM,
         "trackName": track->name,
         links[] {
           title,
@@ -158,8 +167,17 @@ export async function getUpcomingRaces() {
           "fileUrl": file.asset->url
         }
       },
-      "rally": *[_type == "race" && (!defined(eventType) || eventType != "practice") && raceCategory == "rally" && (date >= $today || (defined(endDate) && endDate >= $today))] | order(date asc)[0] {
-        _id, title, slug, date, endDate, eventType, raceCategory, isNM,
+      "endurance": *[_type == "race" && (!defined(eventType) || eventType != "practice") && raceCategory == "endurance" && ((defined(date) && (date >= $today || (defined(endDate) && endDate >= $today))) || ((!defined(date) || dateTbd == true) && season >= $currentYear))] | order(defined(date) desc, date asc)[0] {
+        _id, title, slug, date, endDate, dateTbd, dateLabel, eventType, raceCategory, isNM,
+        "trackName": track->name,
+        links[] {
+          title,
+          url,
+          "fileUrl": file.asset->url
+        }
+      },
+      "rally": *[_type == "race" && (!defined(eventType) || eventType != "practice") && raceCategory == "rally" && ((defined(date) && (date >= $today || (defined(endDate) && endDate >= $today))) || ((!defined(date) || dateTbd == true) && season >= $currentYear))] | order(defined(date) desc, date asc)[0] {
+        _id, title, slug, date, endDate, dateTbd, dateLabel, eventType, raceCategory, isNM,
         "trackName": track->name,
         links[] {
           title,
@@ -168,7 +186,7 @@ export async function getUpcomingRaces() {
         }
       }
     }
-  `, { today }, { next: { tags: ['race'] } });
+  `, { today, currentYear }, { next: { tags: ['race'] } });
 }
 
 // Henter gjeldende sesongår for løpskalenderen (finner nyeste sesong med løp, standard 2027)
@@ -180,14 +198,17 @@ export async function getCalendarYear(): Promise<number> {
 // Henter ALLE løp og treningsdager for angitt sesongår (eller nyeste sesong / 2027)
 export async function getCurrentYearRaces(targetYear?: number) {
   return client.fetch(`
-    *[_type == "race" && season == coalesce($targetYear, *[_type == "season"] | order(year desc)[0].year, 2027)] | order(date asc) {
+    *[_type == "race" && season == coalesce($targetYear, *[_type == "season"] | order(year desc)[0].year, 2027)] | order(defined(date) desc, date asc) {
       _id,
       title,
       slug,
       date,
       endDate,
+      dateTbd,
+      dateLabel,
       eventType,
       shortInfo,
+      sportityCode,
       raceCategory,
       isNM,
       "trackName": track->name
@@ -206,10 +227,17 @@ export async function getRaceBySlug(slug: string) {
       season,
       date,
       endDate,
+      dateTbd,
+      dateLabel,
       eventType,
       shortInfo,
+      sportityCode,
       raceCategory,
       isNM,
+      "colocatedRace": coalesce(
+        relatedRace->{ _id, title, slug, raceCategory, eventType },
+        *[_type == "race" && relatedRace._ref == ^._id][0]{ _id, title, slug, raceCategory, eventType }
+      ),
       mainImage {
         asset->{
           _id,

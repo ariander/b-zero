@@ -48,6 +48,7 @@ export default function SiteLayout({
               <div className="hidden md:block">
                 <h3 className="text-white font-conthrax text-sm mb-4 uppercase tracking-wider">Verktøy</h3>
                 <ul className="space-y-3 font-semibold">
+                  <li><Link href="/bilregister" className="hover:text-brand-red transition flex items-center gap-2"><ArrowRight size={14} className="text-neutral-600" /> Bilregister</Link></li>
                   <li><Link href="/arskontrollorer" className="hover:text-brand-red transition flex items-center gap-2"><ArrowRight size={14} className="text-neutral-600" /> Finn Årskontrollør</Link></li>
                   <li><Link href="/skjerm" className="hover:text-brand-red transition flex items-center gap-2"><ArrowRight size={14} className="text-neutral-600" /> Stand/Skjermvisning</Link></li>
                   <li><Link href="/shims-kalkulator" className="hover:text-brand-red transition flex items-center gap-2"><ArrowRight size={14} className="text-neutral-600" /> Shims-kalkulator <span className="text-[10px] font-bold uppercase tracking-wide text-brand-red border border-brand-red/50 rounded px-1.5 py-0.5">Beta</span></Link></li>
@@ -105,6 +106,7 @@ export default function SiteLayout({
             <div className="md:hidden mt-4">
               <h3 className="text-white font-conthrax text-lg mb-6 uppercase tracking-wider">Verktøy</h3>
               <ul className="space-y-4 font-semibold">
+                <li><Link href="/bilregister" className="hover:text-brand-red transition flex items-center gap-2"><ArrowRight size={14} className="text-neutral-600" /> Bilregister</Link></li>
                 <li><Link href="/arskontrollorer" className="hover:text-brand-red transition flex items-center gap-2"><ArrowRight size={14} className="text-neutral-600" /> Finn Årskontrollør</Link></li>
                 <li><Link href="/skjerm" className="hover:text-brand-red transition flex items-center gap-2"><ArrowRight size={14} className="text-neutral-600" /> Stand/Skjermvisning</Link></li>
                 <li><Link href="/shims-kalkulator" className="hover:text-brand-red transition flex items-center gap-2"><ArrowRight size={14} className="text-neutral-600" /> Shims-kalkulator <span className="text-[10px] font-bold uppercase tracking-wide text-brand-red border border-brand-red/50 rounded px-1.5 py-0.5">Beta</span></Link></li>

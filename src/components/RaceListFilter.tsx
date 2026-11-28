@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { FlagCheckered, Gauge, FilePdf, CheckCircle, MapPin, MagnifyingGlass, Info } from "@phosphor-icons/react";
+import { FlagCheckered, Gauge, FilePdf, CheckCircle, MapPin, MagnifyingGlass, Info, CalendarBlank } from "@phosphor-icons/react";
 import type { Race } from '@/app/(site)/sesonger/page';
 
 interface SeasonDoc {
@@ -23,7 +23,7 @@ interface RaceListFilterProps {
 export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFilterProps) {
     // State for filters
     const [searchQuery, setSearchQuery] = useState('');
-    const [categoryFilter, setCategoryFilter] = useState<'all' | 'racing' | 'rally'>('all');
+    const [categoryFilter, setCategoryFilter] = useState<'all' | 'racing' | 'endurance' | 'rally'>('all');
     const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'race' | 'practice'>('all');
     const [hidePastRaces, setHidePastRaces] = useState(false);
 
@@ -45,7 +45,7 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
         const savedHidePast = localStorage.getItem('bzero-hide-past');
 
 
-        if (savedCategory === 'all' || savedCategory === 'racing' || savedCategory === 'rally') {
+        if (savedCategory === 'all' || savedCategory === 'racing' || savedCategory === 'endurance' || savedCategory === 'rally') {
             setCategoryFilter(savedCategory);
         }
         if (savedEventType === 'all' || savedEventType === 'race' || savedEventType === 'practice') {
@@ -66,8 +66,10 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
 
     // Apply filters
     const filteredRaces = initialRaces.filter(race => {
+        const isDateTbd = !race.date || Boolean(race.dateTbd);
+
         // 1. Hide Past Races Filter
-        if (hidePastRaces) {
+        if (hidePastRaces && !isDateTbd && race.date) {
             const end = race.endDate ? new Date(race.endDate) : new Date(race.date);
             end.setHours(23, 59, 59, 999);
             const isPast = new Date() > end;
@@ -93,9 +95,13 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
             const matchTrack = race.track?.name.toLowerCase().includes(query) || false;
             const matchYear = race.season.toString().includes(query);
             const matchInfo = race.shortInfo?.toLowerCase().includes(query) || false;
+            const matchDateLabel = race.dateLabel?.toLowerCase().includes(query) || false;
+            const matchTbdKeyword = isDateTbd && 'dato kommer'.includes(query);
+            const matchSportity = race.sportityCode?.toLowerCase().includes(query) || false;
             const matchPracticeKeyword = race.eventType === 'practice' && ('treningsdag'.includes(query) || 'trackday'.includes(query));
+            const matchEnduranceKeyword = race.raceCategory === 'endurance' && ('langløp'.includes(query) || 'langlop'.includes(query) || '4 timer'.includes(query));
 
-            if (!matchTitle && !matchTrack && !matchYear && !matchInfo && !matchPracticeKeyword) return false;
+            if (!matchTitle && !matchTrack && !matchYear && !matchInfo && !matchDateLabel && !matchTbdKeyword && !matchSportity && !matchPracticeKeyword && !matchEnduranceKeyword) return false;
         }
 
         return true;
@@ -110,10 +116,19 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
         return acc;
     }, {} as Record<number, Race[]>);
 
-    // Sort races WITHIN each season chronologically
+    // Sort races WITHIN each season chronologically (with stable order for overlapping weekends and dateless events at end)
+    const categoryOrder: Record<string, number> = { racing: 0, endurance: 1, rally: 2 };
     Object.keys(groupedRaces).forEach((seasonStr) => {
         const season = Number(seasonStr);
-        groupedRaces[season].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        groupedRaces[season].sort((a, b) => {
+            const aTime = a.date ? new Date(a.date).getTime() : Number.MAX_SAFE_INTEGER;
+            const bTime = b.date ? new Date(b.date).getTime() : Number.MAX_SAFE_INTEGER;
+            const timeDiff = aTime - bTime;
+            if (timeDiff !== 0) return timeDiff;
+            const catDiff = (categoryOrder[a.raceCategory || 'racing'] ?? 0) - (categoryOrder[b.raceCategory || 'racing'] ?? 0);
+            if (catDiff !== 0) return catDiff;
+            return (a.eventType === 'practice' ? 1 : 0) - (b.eventType === 'practice' ? 1 : 0);
+        });
     });
 
     // Sort seasons descending (2026, 2025, etc.)
@@ -150,25 +165,32 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                 </div>
 
                 <div className="flex flex-col md:flex-row flex-wrap gap-3 md:items-center">
-                    {/* Category Tabs (Racing / Rally) */}
-                    <div className="grid grid-cols-3 bg-slate-950/50 p-1.5 rounded-2xl border border-slate-700/50 relative">
+                    {/* Category Tabs (Racing / Langløp / Rally) */}
+                    <div className="grid grid-cols-4 bg-slate-950/50 p-1.5 rounded-2xl border border-slate-700/50 relative">
                         <button
                             onClick={() => setCategoryFilter('all')}
-                            className={`flex items-center justify-center px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-conthrax transition-all duration-300 relative z-10 ${categoryFilter === 'all' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                            className={`flex items-center justify-center px-2 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-conthrax transition-all duration-300 relative z-10 ${categoryFilter === 'all' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                                 }`}
                         >
                             Alle
                         </button>
                         <button
                             onClick={() => setCategoryFilter('racing')}
-                            className={`flex items-center justify-center px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-conthrax transition-all duration-300 relative z-10 ${categoryFilter === 'racing' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                            className={`flex items-center justify-center px-2 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-conthrax transition-all duration-300 relative z-10 ${categoryFilter === 'racing' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                                 }`}
                         >
                             Racing
                         </button>
                         <button
+                            onClick={() => setCategoryFilter('endurance')}
+                            className={`flex items-center justify-center px-2 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-conthrax transition-all duration-300 relative z-10 ${categoryFilter === 'endurance' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                                }`}
+                        >
+                            Langløp
+                        </button>
+                        <button
                             onClick={() => setCategoryFilter('rally')}
-                            className={`flex items-center justify-center px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-conthrax transition-all duration-300 relative z-10 ${categoryFilter === 'rally' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                            className={`flex items-center justify-center px-2 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-conthrax transition-all duration-300 relative z-10 ${categoryFilter === 'rally' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                                 }`}
                         >
                             Rally
@@ -176,11 +198,14 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
 
                         {/* Animated background pill component */}
                         <div
-                            className="absolute inset-y-1.5 left-1.5 w-[calc(33.333%-4px)] bg-brand-red rounded-xl shadow-md transition-transform duration-300 ease-out z-0"
+                            className={`absolute inset-y-1.5 left-1.5 w-[calc(25%-3px)] rounded-xl shadow-md transition-all duration-300 ease-out z-0 ${
+                                categoryFilter === 'endurance' ? 'bg-violet-600' : 'bg-brand-red'
+                            }`}
                             style={{
                                 transform: `translateX(${categoryFilter === 'all' ? '0' :
                                     categoryFilter === 'racing' ? '100%' :
-                                        '200%'
+                                        categoryFilter === 'endurance' ? '200%' :
+                                            '300%'
                                     })`
                             }}
                         />
@@ -294,13 +319,19 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
 
                             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                                 {groupedRaces[season].map(race => {
-                                    const start = new Date(race.date);
-                                    start.setHours(0, 0, 0, 0);
-                                    const end = race.endDate ? new Date(race.endDate) : new Date(race.date);
-                                    end.setHours(23, 59, 59, 999);
-                                    const now = new Date();
-                                    const isPast = now > end;
-                                    const isOngoing = now >= start && now <= end;
+                                    const isDateTbd = !race.date || Boolean(race.dateTbd);
+                                    let isPast = false;
+                                    let isOngoing = false;
+
+                                    if (!isDateTbd && race.date) {
+                                        const start = new Date(race.date);
+                                        start.setHours(0, 0, 0, 0);
+                                        const end = race.endDate ? new Date(race.endDate) : new Date(race.date);
+                                        end.setHours(23, 59, 59, 999);
+                                        const now = new Date();
+                                        isPast = now > end;
+                                        isOngoing = now >= start && now <= end;
+                                    }
                                     const isPractice = race.eventType === 'practice';
                                     const cardBorderClass = isPast
                                         ? `opacity-85 border-slate-200 hover:shadow-md ${isPractice ? 'hover:border-sky-500/50' : 'hover:border-brand-red/50'}`
@@ -388,23 +419,29 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                                                         <div className="flex justify-between items-start mb-3 gap-2">
 
                                                             <div className="flex flex-col gap-1">
-                                                                <time className="text-xs font-bold text-slate-500 tracking-wider uppercase block bg-slate-100 w-fit px-2 py-1 rounded-md">
-                                                                    {(() => {
-                                                                        const start = new Date(race.date);
-                                                                        const end = race.endDate ? new Date(race.endDate) : null;
-                                                                        const monthStr = start.toLocaleDateString('no-NB', { month: 'short' });
+                                                                {isDateTbd || !race.date ? (
+                                                                    <span className="text-xs font-bold text-amber-800 bg-amber-100 border border-amber-200 tracking-wider uppercase block w-fit px-2 py-1 rounded-md">
+                                                                        {race.dateLabel || 'Dato kommer'}
+                                                                    </span>
+                                                                ) : (
+                                                                    <time className="text-xs font-bold text-slate-500 tracking-wider uppercase block bg-slate-100 w-fit px-2 py-1 rounded-md">
+                                                                        {(() => {
+                                                                            const start = new Date(race.date);
+                                                                            const end = race.endDate ? new Date(race.endDate) : null;
+                                                                            const monthStr = start.toLocaleDateString('no-NB', { month: 'short' });
 
-                                                                        if (end && start.getTime() !== end.getTime()) {
-                                                                            if (start.getMonth() === end.getMonth()) {
-                                                                                return `${start.getDate()}.–${end.getDate()}. ${monthStr}`;
-                                                                            } else {
-                                                                                const endMonthStr = end.toLocaleDateString('no-NB', { month: 'short' });
-                                                                                return `${start.getDate()}. ${monthStr} - ${end.getDate()}. ${endMonthStr}`;
+                                                                            if (end && start.getTime() !== end.getTime()) {
+                                                                                if (start.getMonth() === end.getMonth()) {
+                                                                                    return `${start.getDate()}.–${end.getDate()}. ${monthStr}`;
+                                                                                } else {
+                                                                                    const endMonthStr = end.toLocaleDateString('no-NB', { month: 'short' });
+                                                                                    return `${start.getDate()}. ${monthStr} - ${end.getDate()}. ${endMonthStr}`;
+                                                                                }
                                                                             }
-                                                                        }
-                                                                        return `${start.getDate()}. ${monthStr}`;
-                                                                    })()}
-                                                                </time>
+                                                                            return `${start.getDate()}. ${monthStr}`;
+                                                                        })()}
+                                                                    </time>
+                                                                )}
                                                             </div>
 
                                                             <div className="flex items-center gap-1.5 flex-wrap justify-end">
@@ -415,24 +452,32 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                                                                 )}
                                                                 {race.raceCategory === 'rally' ? (
                                                                     <span className="text-[10px] font-conthrax uppercase tracking-wider bg-amber-500 text-slate-900 border border-amber-600 px-2.5 py-1 rounded-md shadow-sm">Rally</span>
+                                                                ) : race.raceCategory === 'endurance' ? (
+                                                                    <span className="text-[10px] font-conthrax uppercase tracking-wider bg-violet-600 text-white border border-violet-700 px-2.5 py-1 rounded-md shadow-sm">Langløp • 4t</span>
                                                                 ) : (
                                                                     <span className="text-[10px] font-conthrax uppercase tracking-wider bg-slate-800 text-white border border-slate-700 px-2.5 py-1 rounded-md shadow-sm">Racing</span>
                                                                 )}
                                                             </div>
                                                         </div>
-                                                        <h3 className={`text-xl font-conthrax text-slate-900 transition-colors mb-4 line-clamp-2 ${isPractice ? 'group-hover:text-sky-600' : 'group-hover:text-brand-red'}`}>
+                                                        <h3 className={`text-xl font-conthrax text-slate-900 transition-colors mb-4 line-clamp-2 ${isPractice ? 'group-hover:text-sky-600' : race.raceCategory === 'endurance' ? 'group-hover:text-violet-600' : 'group-hover:text-brand-red'}`}>
                                                             {race.title}
                                                         </h3>
                                                         <div className="mt-auto space-y-2">
-                                                            {race.shortInfo && (
-                                                                <div className="flex items-center gap-1.5 text-slate-600 text-xs font-medium bg-slate-50 border border-slate-200/80 px-2.5 py-1.5 rounded-lg">
-                                                                    <Info size={14} className={isPractice ? "text-sky-600 shrink-0" : "text-slate-500 shrink-0"} weight="fill" />
-                                                                    <span className="truncate">{race.shortInfo}</span>
+                                                            {(race.shortInfo || (!isPractice && race.raceCategory === 'endurance')) && (
+                                                                <div className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border ${race.raceCategory === 'endurance' && !isPractice ? 'bg-violet-50 text-violet-800 border-violet-200/80' : 'bg-slate-50 text-slate-600 border-slate-200/80'}`}>
+                                                                    <Info size={14} className={isPractice ? "text-sky-600 shrink-0" : race.raceCategory === 'endurance' ? "text-violet-600 shrink-0" : "text-slate-500 shrink-0"} weight="fill" />
+                                                                    <span className="truncate">{race.shortInfo || '4 timers løp • Min. 2 sjåfører'}</span>
+                                                                </div>
+                                                            )}
+                                                            {race.colocatedRace && (
+                                                                <div className="flex items-center gap-1.5 text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg">
+                                                                    <CalendarBlank size={14} className="text-slate-500 shrink-0" weight="fill" />
+                                                                    <span className="truncate">Samme helg: {race.colocatedRace.title}</span>
                                                                 </div>
                                                             )}
                                                             {race.track && (
                                                                 <div className="flex items-center gap-1.5 text-slate-500 text-sm font-medium">
-                                                                    <MapPin size={16} className={isPractice ? "text-sky-600 shrink-0" : "text-brand-red shrink-0"} weight="fill" />
+                                                                    <MapPin size={16} className={isPractice ? "text-sky-600 shrink-0" : race.raceCategory === 'endurance' ? "text-violet-600 shrink-0" : "text-brand-red shrink-0"} weight="fill" />
                                                                     <span className="truncate">{race.track.name}</span>
                                                                 </div>
                                                             )}

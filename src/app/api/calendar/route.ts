@@ -7,11 +7,12 @@ export const revalidate = 3600; // Safety-net; ekte oppdateringer skjer via Sani
 
 export async function GET() {
     try {
-        // Fetch all races
+        // Fetch all races and include only events with a confirmed date
         const races = await getSeasons();
+        const confirmedRaces = races.filter((race: Race) => Boolean(race.date) && !race.dateTbd);
 
-        const events: EventAttributes[] = races.map((race: Race) => {
-            const startDate = new Date(race.date);
+        const events: EventAttributes[] = confirmedRaces.map((race: Race) => {
+            const startDate = new Date(race.date!);
             // If there's no end date, we assume it's a 1-day event
             const endDate = race.endDate ? new Date(race.endDate) : startDate;
 
@@ -34,14 +35,28 @@ export async function GET() {
             ];
 
             const isPractice = race.eventType === 'practice';
-            const catLabel = race.raceCategory === 'rally' ? 'Rally' : 'Racing';
+            const catLabel = race.raceCategory === 'rally'
+                ? 'Rally'
+                : race.raceCategory === 'endurance'
+                    ? 'Langløp'
+                    : 'Racing';
             const title = isPractice
                 ? (race.title ? `B-Zero Trening (${catLabel}): ${race.title}` : `B-Zero ${catLabel} Treningsdag`)
                 : (race.title ? `B-Zero ${catLabel}: ${race.title}` : `B-Zero ${catLabel} Løp`);
 
+            const defaultEnduranceInfo = (!isPractice && race.raceCategory === 'endurance' && !race.shortInfo)
+                ? '4 timers lagløp (minimum 2 sjåfører pr. team)'
+                : null;
+
+            const cleanSportityCode = race.sportityCode
+                ?.trim()
+                .replace(/^https?:\/\/(?:webapp\.)?sportity\.com\/channel\//i, '')
+                .replace(/\/+$/, '') || '';
+
             const descParts = [
                 isPractice ? `B-Zero ${catLabel} – Treningsdag` : `B-Zero ${catLabel}`,
-                race.shortInfo ? race.shortInfo : null,
+                race.shortInfo || defaultEnduranceInfo,
+                cleanSportityCode ? `Sportity kode (Oppslagstavle): ${cleanSportityCode} – https://webapp.sportity.com/channel/${encodeURIComponent(cleanSportityCode)}` : null,
                 `Les mer om ${isPractice ? 'treningsdagen' : 'løpet'} på: https://bzero.no/sesonger/${race.slug.current}`
             ].filter(Boolean);
 

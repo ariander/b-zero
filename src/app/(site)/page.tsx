@@ -19,11 +19,17 @@ export default async function Home() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const racingRaces = currentYearRaces.filter((r: any) => r.raceCategory === 'racing' || !r.raceCategory)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const enduranceRaces = currentYearRaces.filter((r: any) => r.raceCategory === 'endurance')
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const rallyRaces = currentYearRaces.filter((r: any) => r.raceCategory === 'rally')
 
   return (
     <div className="bg-slate-100 min-h-screen">
-      <HomeHero upcomingRacing={upcomingRaces?.racing} upcomingRally={upcomingRaces?.rally} />
+      <HomeHero
+        upcomingRacing={upcomingRaces?.racing}
+        upcomingEndurance={upcomingRaces?.endurance}
+        upcomingRally={upcomingRaces?.rally}
+      />
 
       {/* Intro Cards Section */}
       <section className="max-w-6xl mx-auto px-6 py-6 md:py-20">
@@ -76,8 +82,9 @@ export default async function Home() {
             </Link>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-4 md:gap-6">
+          <div className="grid lg:grid-cols-3 gap-4 md:gap-6">
             <YearTimeline races={racingRaces} year={calendarYear} title={`Racing ${calendarYear}`} hideSubheadings={true} compact />
+            <YearTimeline races={enduranceRaces} year={calendarYear} title={`NM Langløp ${calendarYear}`} hideSubheadings={true} compact />
             <YearTimeline races={rallyRaces} year={calendarYear} title={`Rally ${calendarYear}`} hideSubheadings={true} compact />
           </div>
         </div>
