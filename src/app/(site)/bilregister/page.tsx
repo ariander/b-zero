@@ -6,7 +6,7 @@ import { cars } from './data';
 
 export const metadata = {
     title: 'Bilregister | B-Zero Racing',
-    description: 'Oversikt over alle bygde B-Zero-biler i Norge — startnummer, eiere og biltype.',
+    description: `Oversikt over alle ${cars.length} bygde B-Zero-biler i Norge — startnummer, eiere og biltype.`,
 };
 
 const sortedCars = [...cars].sort((a, b) => {
@@ -36,7 +36,7 @@ export default function BilregisterPage() {
                         Bilregister
                     </h1>
                     <p className="text-xl text-slate-300 font-light leading-relaxed">
-                        Oversikt over alle bygde B-Zero-biler i Norge — med startnummer, eier og biltype.
+                        Oversikt over alle <strong className="font-bold text-white">{sortedCars.length}</strong> bygde B-Zero-biler i Norge — med startnummer, eier og biltype.
                     </p>
                 </div>
             </section>

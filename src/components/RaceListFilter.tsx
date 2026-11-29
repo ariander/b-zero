@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { FlagCheckered, Gauge, FilePdf, CheckCircle, MapPin, MagnifyingGlass, Info, CalendarBlank } from "@phosphor-icons/react";
+import { FlagCheckered, Gauge, FilePdf, CheckCircle, MapPin, MagnifyingGlass, XCircle, Info, CalendarBlank } from "@phosphor-icons/react";
 import type { Race } from '@/app/(site)/sesonger/page';
 
 interface SeasonDoc {
@@ -138,8 +138,8 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
 
     // Don't render until mounted to avoid hydration errors if localStorage diffs from server SSR
     if (!isMounted) {
-        return <div className="animate-pulse space-y-16">
-            <div className="h-24 bg-slate-900 rounded-2xl w-full"></div>
+        return <div className="animate-pulse space-y-8">
+            <div className="h-36 bg-slate-900 -mx-4 rounded-3xl"></div>
             <div className="h-[500px] bg-slate-900 rounded-2xl w-full"></div>
         </div>;
     }
@@ -148,20 +148,31 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
         <div className="space-y-8">
 
             {/* Filter Controls */}
-            <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700/50 p-3 md:p-4 -mx-4 rounded-3xl shadow-xl flex flex-col xl:flex-row gap-4 xl:items-center justify-between z-40">
+            <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700/50 p-3 md:p-4 -mx-4 rounded-3xl shadow-xl flex flex-col gap-3 md:gap-3.5 z-40">
 
                 {/* Search */}
-                <div className="relative flex-1 xl:max-w-xs">
+                <div className="relative w-full">
                     <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
                         <MagnifyingGlass size={20} className="text-slate-400" />
                     </div>
                     <input
                         type="text"
+                        aria-label="Søk på tittel, bane eller år"
                         placeholder="Søk på tittel, bane eller år..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full bg-slate-950/50 border border-slate-700 text-slate-100 rounded-2xl pl-12 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-red focus:border-transparent placeholder-slate-500 transition-all font-light text-sm"
+                        className="w-full bg-slate-950/50 border border-slate-700 text-slate-100 rounded-2xl pl-12 pr-11 py-3 focus:outline-none focus:ring-2 focus:ring-brand-red focus:border-transparent placeholder-slate-500 transition-all font-light text-base"
                     />
+                    {searchQuery && (
+                        <button
+                            type="button"
+                            onClick={() => setSearchQuery('')}
+                            aria-label="Tøm søk"
+                            className="absolute inset-y-0 right-3.5 flex items-center text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                        >
+                            <XCircle size={20} weight="fill" />
+                        </button>
+                    )}
                 </div>
 
                 <div className="flex flex-col md:flex-row flex-wrap gap-3 md:items-center">
@@ -252,7 +263,7 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                     </div>
 
                     {/* Past Events Toggle */}
-                    <label className="flex items-center gap-2.5 cursor-pointer group select-none md:ml-1">
+                    <label className="flex items-center gap-2.5 cursor-pointer group select-none md:ml-auto">
                         <div className="relative">
                             <input
                                 type="checkbox"
