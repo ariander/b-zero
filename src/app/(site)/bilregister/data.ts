@@ -9,7 +9,7 @@ export interface CarEntry {
 // Bilregister for bygde B-Zero-biler i Norge.
 // Legg til, endre eller fjern linjer direkte i denne listen (sorteres automatisk etter startnummer).
 export const cars: CarEntry[] = [
-    { startNumber: '2', carModel: 'Toyota Aygo', owner: 'Gunnar Fadum' },
+    { startNumber: '2', carModel: 'Toyota Aygo', owner: 'Kristian Svendsen' },
     { startNumber: '3', carModel: 'Citroën C1', owner: 'Alf Peelen' },
     { startNumber: '4', carModel: 'Citroën C1', owner: 'Gunnar Fadum' },
     { startNumber: '6', carModel: 'Toyota Aygo', owner: 'Arild Andersen' },
