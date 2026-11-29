@@ -6,14 +6,22 @@ import { cars } from './data';
 
 export const metadata = {
     title: 'Bilregister | B-Zero Racing',
-    description: `Oversikt over alle ${cars.length} bygde B-Zero-biler i Norge — startnummer, eiere og biltype.`,
+    description: `Oversikt over alle ${cars.length} bygde B-Zero-biler i Norge for racing og rally — startnummer, registreringsnummer, eiere og biltype.`,
 };
 
 const sortedCars = [...cars].sort((a, b) => {
-    const numA = parseInt(a.startNumber, 10);
-    const numB = parseInt(b.startNumber, 10);
-    if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
-    return a.startNumber.localeCompare(b.startNumber, 'nb');
+    if (a.startNumber && b.startNumber) {
+        const numA = parseInt(a.startNumber, 10);
+        const numB = parseInt(b.startNumber, 10);
+        if (!isNaN(numA) && !isNaN(numB) && numA !== numB) return numA - numB;
+        return a.startNumber.localeCompare(b.startNumber, 'nb');
+    }
+    if (a.startNumber) return -1;
+    if (b.startNumber) return 1;
+
+    const ownerCompare = (a.owner ?? '').localeCompare(b.owner ?? '', 'nb');
+    if (ownerCompare !== 0) return ownerCompare;
+    return (a.regNumber ?? '').localeCompare(b.regNumber ?? '', 'nb');
 });
 
 export default function BilregisterPage() {
@@ -36,7 +44,7 @@ export default function BilregisterPage() {
                         Bilregister
                     </h1>
                     <p className="text-xl text-slate-300 font-light leading-relaxed">
-                        Oversikt over alle <strong className="font-bold text-white">{sortedCars.length}</strong> bygde B-Zero-biler i Norge — med startnummer, eier og biltype.
+                        Oversikt over alle <strong className="font-bold text-white">{sortedCars.length}</strong> bygde B-Zero-biler i Norge for racing og rally — med startnummer, reg.nr., eier og biltype.
                     </p>
                 </div>
             </section>
@@ -52,7 +60,7 @@ export default function BilregisterPage() {
                             Mangler det info om din bil?
                         </h2>
                         <p className="text-slate-600 text-sm md:text-base max-w-2xl">
-                            Har du bygget en ny bil, valgt startnummer, eller byttet eier? Ta kontakt med oss så oppdaterer vi registeret.
+                            Har du bygget en ny racing- eller rallybil, fått startnummer/reg.nr., eller byttet eier? Ta kontakt med oss så oppdaterer vi registeret.
                         </p>
                     </div>
                     <Link
