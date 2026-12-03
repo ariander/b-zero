@@ -68,7 +68,7 @@ export default function DriverListFilter({ initialDrivers }: { initialDrivers: a
                                 {driver.profileImage ? (
                                     <>
                                         <Image
-                                            src={urlFor(driver.profileImage).width(600).height(600).url()}
+                                            src={urlFor(driver.profileImage).width(600).height(600).auto('format').quality(80).url()}
                                             alt={driver.name}
                                             fill
                                             className="object-cover group-hover:scale-105 transition duration-700"

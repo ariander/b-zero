@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { Upload, X, CheckCircle, WarningCircle, CircleNotch } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
-import imageCompression from 'browser-image-compression';
 
 export function RentalForm() {
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,6 +49,7 @@ export function RentalForm() {
                 useWebWorker: true,
             };
             try {
+                const { default: imageCompression } = await import('browser-image-compression');
                 const compressedFile = await imageCompression(file, options);
                 formData.append('images', compressedFile);
             } catch (error) {

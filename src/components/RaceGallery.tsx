@@ -2,13 +2,11 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import Lightbox from "yet-another-react-lightbox";
-import "yet-another-react-lightbox/styles.css";
-import Thumbnails from "yet-another-react-lightbox/plugins/thumbnails";
-import "yet-another-react-lightbox/plugins/thumbnails.css";
-import Zoom from "yet-another-react-lightbox/plugins/zoom";
+import dynamic from 'next/dynamic';
 
 import { urlFor } from "@/sanity/lib/image";
+
+const RaceGalleryLightbox = dynamic(() => import('./RaceGalleryLightbox'), { ssr: false });
 
 interface GalleryProps {
     images: { asset: { _id?: string, url?: string }, alt?: string, crop?: any, hotspot?: any }[];
@@ -24,7 +22,7 @@ export function RaceGallery({ images }: GalleryProps) {
 
     // Prepare slides for the lightbox
     const slides = validImages.map(img => ({
-        src: urlFor(img as any).url(),
+        src: urlFor(img as any).width(2000).auto('format').quality(85).url(),
         alt: img.alt || 'B-Zero Racing Gallery Image'
     }));
 
@@ -38,7 +36,7 @@ export function RaceGallery({ images }: GalleryProps) {
                         onClick={() => setIndex(i)}
                     >
                         <Image
-                            src={urlFor(image as any).width(800).height(800).url()}
+                            src={urlFor(image as any).width(800).height(800).auto('format').quality(80).url()}
                             alt={image.alt || `Galleri bilde ${i + 1}`}
                             fill
                             sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -55,15 +53,14 @@ export function RaceGallery({ images }: GalleryProps) {
                 ))}
             </div>
 
-            <Lightbox
-                index={index}
-                open={index >= 0}
-                close={() => setIndex(-1)}
-                slides={slides}
-                plugins={[Thumbnails, Zoom]}
-                carousel={{ finite: slides.length <= 1 }}
-                thumbnails={{ position: 'bottom', width: 120, height: 80, gap: 16 }}
-            />
+            {index >= 0 && (
+                <RaceGalleryLightbox
+                    index={index}
+                    open={index >= 0}
+                    close={() => setIndex(-1)}
+                    slides={slides}
+                />
+            )}
         </>
     );
 }

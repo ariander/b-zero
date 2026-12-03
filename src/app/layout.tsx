@@ -9,7 +9,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo' })
 
 const conthrax = localFont({
-  src: './fonts/Conthrax-SemiBold.otf',
+  src: './fonts/Conthrax-SemiBold.woff2',
   variable: '--font-conthrax',
   display: 'swap',
 })

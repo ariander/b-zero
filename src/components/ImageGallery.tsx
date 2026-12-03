@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { CaretLeft, CaretRight, FlagCheckered } from '@phosphor-icons/react/dist/ssr';
+import { optimizeSanityUrl } from '@/sanity/lib/image';
 
 export function ImageGallery({ images, title, raceCategory }: { images: any[], title: string, raceCategory?: string }) {
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -55,7 +56,7 @@ export function ImageGallery({ images, title, raceCategory }: { images: any[], t
             onTouchEnd={onTouchEnd}
         >
             <Image
-                src={validImages[currentIndex].asset.url}
+                src={optimizeSanityUrl(validImages[currentIndex].asset.url, 1200)}
                 alt={`${title} - Bilde ${currentIndex + 1}`}
                 fill
                 className="object-cover transition-transform duration-500"

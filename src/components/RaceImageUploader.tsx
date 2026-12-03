@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { UploadSimple, CheckCircle, WarningCircle, Spinner } from '@phosphor-icons/react';
-import imageCompression from 'browser-image-compression';
 
 interface RaceImageUploaderProps {
     raceId: string;
@@ -44,6 +43,7 @@ export function RaceImageUploader({ raceId }: RaceImageUploaderProps) {
         // Komprimer bildet for å unngå Vercel's 4.5MB Serverless Function begrensning
         let fileToUpload = file;
         try {
+            const { default: imageCompression } = await import('browser-image-compression');
             const options = {
                 maxSizeMB: 2,          // Mål for maksimal filstørrelse
                 maxWidthOrHeight: 2000, // Maksimal dimensjon (bevarer aspect ratio)

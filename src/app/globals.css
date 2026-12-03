@@ -198,3 +198,16 @@ body {
     margin-bottom: 0 !important;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slow-zoom,
+  .animate-slow-zoom-in,
+  .animate-slow-zoom-out,
+  .animate-slow-pan-right,
+  .animate-slow-pan-left,
+  .animate-float,
+  .animate-pulse,
+  .animate-ping {
+    animation: none !important;
+  }
+}

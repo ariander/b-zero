@@ -52,8 +52,10 @@ interface SeasonDoc {
 
 export default async function SesongerPage() {
     // Fetch data on the server
-    const races: Race[] = await getSeasons();
-    const seasonDocs: SeasonDoc[] = await getSeasonDocuments();
+    const [races, seasonDocs]: [Race[], SeasonDoc[]] = await Promise.all([
+        getSeasons(),
+        getSeasonDocuments(),
+    ]);
 
     return (
         <div className="bg-neutral-950 min-h-screen">

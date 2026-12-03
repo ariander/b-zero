@@ -290,7 +290,7 @@ export async function getRaceBySlug(slug: string) {
     }
   `,
     { slug },
-    { next: { tags: ['race', 'track'] } }
+    { next: { tags: ['race', 'track', 'submittedImage'] } }
   );
 }
 
@@ -377,5 +377,5 @@ export async function getRentals() {
         }
       }
     }
-  `, {}, { next: { revalidate: 0 } }); // No cache for now, so it updates immediately
+  `, {}, { next: { tags: ['rentalAd'] } });
 }

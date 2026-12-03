@@ -112,6 +112,14 @@ export default function PresentationSlider({ drivers }: { drivers: Driver[] }) {
 
     // UI state
     const [controlsVisible, setControlsVisible] = useState(false);
+    const [isTabVisible, setIsTabVisible] = useState(true);
+
+    useEffect(() => {
+        const handleVisibility = () => setIsTabVisible(!document.hidden);
+        handleVisibility();
+        document.addEventListener('visibilitychange', handleVisibility);
+        return () => document.removeEventListener('visibilitychange', handleVisibility);
+    }, []);
 
     // Apply filters
     const filteredDrivers = drivers.filter(d => {
@@ -153,7 +161,7 @@ export default function PresentationSlider({ drivers }: { drivers: Driver[] }) {
 
     // Handle timer for slider
     useEffect(() => {
-        if (filteredDrivers.length === 0) return;
+        if (!isTabVisible || filteredDrivers.length === 0) return;
 
         const currentSlideDuration = getDriverDuration(filteredDrivers[currentIndex], durationSecs);
 
@@ -162,7 +170,7 @@ export default function PresentationSlider({ drivers }: { drivers: Driver[] }) {
         }, currentSlideDuration * 1000);
 
         return () => clearTimeout(timeout);
-    }, [filteredDrivers.length, durationSecs, currentIndex]);
+    }, [filteredDrivers.length, durationSecs, currentIndex, isTabVisible]);
 
     // Handle array shrink bounds check
     useEffect(() => {
@@ -271,11 +279,10 @@ export default function PresentationSlider({ drivers }: { drivers: Driver[] }) {
                             {/* Background Car Image */}
                             {driver.carImage ? (
                                 <div
-                                    className={`absolute inset-0 w-full h-full transform origin-center ${shouldAnimateZoom ? "animate-slow-zoom" : ""
-                                        }`}
+                                    className={`absolute inset-0 w-full h-full transform origin-center ${shouldAnimateZoom ? "animate-slow-zoom" : ""} ${!isTabVisible ? "[animation-play-state:paused]" : ""}`}
                                 >
                                     <Image
-                                        src={urlFor(driver.carImage).url()}
+                                        src={urlFor(driver.carImage).width(1920).auto('format').quality(80).url()}
                                         alt={`Bilde av bilen til ${driver.name}`}
                                         fill
                                         className="object-cover opacity-40 blur-[2px]"
@@ -295,7 +302,7 @@ export default function PresentationSlider({ drivers }: { drivers: Driver[] }) {
 
                                 {/* Floating start number behind text on the left */}
                                 {driver.startNumber && (isActive || isPrevious) && (
-                                    <div className={`absolute left-8 lg:left-4 top-1/2 -translate-y-1/2 z-10 opacity-[0.1] pointer-events-none ${shouldAnimateZoom ? "animate-slow-zoom" : ""}`}>
+                                    <div className={`absolute left-8 lg:left-4 top-1/2 -translate-y-1/2 z-10 opacity-[0.1] pointer-events-none ${shouldAnimateZoom ? "animate-slow-zoom" : ""} ${!isTabVisible ? "[animation-play-state:paused]" : ""}`}>
                                         <span className="text-[40rem] lg:text-[50rem] leading-none font-conthrax text-white">{driver.startNumber}</span>
                                     </div>
                                 )}
@@ -350,9 +357,9 @@ export default function PresentationSlider({ drivers }: { drivers: Driver[] }) {
                                 {/* Right Side: Portrait */}
                                 <div className="relative w-1/3 h-[60vh] flex items-center justify-center z-20">
                                     {driver.profileImage ? (
-                                        <div className={`relative w-full h-full max-w-[600px] aspect-square rounded-[3rem] overflow-hidden shadow-2xl border-4 border-white transform origin-center ${shouldAnimateZoom ? "animate-slow-zoom" : ""}`}>
+                                        <div className={`relative w-full h-full max-w-[600px] aspect-square rounded-[3rem] overflow-hidden shadow-2xl border-4 border-white transform origin-center ${shouldAnimateZoom ? "animate-slow-zoom" : ""} ${!isTabVisible ? "[animation-play-state:paused]" : ""}`}>
                                             <Image
-                                                src={urlFor(driver.profileImage).width(800).height(1000).url()}
+                                                src={urlFor(driver.profileImage).width(800).height(1000).auto('format').quality(80).url()}
                                                 alt={`Portrett av ${driver.name}`}
                                                 fill
                                                 className="object-cover"
@@ -367,7 +374,7 @@ export default function PresentationSlider({ drivers }: { drivers: Driver[] }) {
                             <div className="absolute bottom-0 left-0 right-0 h-2 bg-neutral-900 z-30">
                                 {isActive && (
                                     <div
-                                        className="h-full bg-brand-red animate-progress-bar"
+                                        className={`h-full bg-brand-red animate-progress-bar ${!isTabVisible ? "[animation-play-state:paused]" : ""}`}
                                         style={{ animationDuration: `${driverDuration}s` }}
                                     />
                                 )}

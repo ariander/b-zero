@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -27,14 +27,14 @@ const kenBurnsAnimations = [
 ];
 
 const heroImages = [
-    '/hero-images/B-Zero Racing Gallery (1).jpg',
-    '/hero-images/bzero-racing-gallery.jpg',
-    '/hero-images/B-Zero Racing Gallery 6BZR231008.jpg',
-    '/hero-images/B-Zero Racing Gallery 6BZR240901.jpg',
-    '/hero-images/roger.jpg',
-    '/hero-images/Gemini Generated Image (2).webp',
-    '/hero-images/24hSPA191027-2517.jpeg',
-    '/hero-images/C124h220522-063.jpg'
+    '/hero-images/optimized/hero-1.webp',
+    '/hero-images/optimized/hero-2.webp',
+    '/hero-images/optimized/hero-3.webp',
+    '/hero-images/optimized/hero-4.webp',
+    '/hero-images/optimized/hero-5.webp',
+    '/hero-images/optimized/hero-6.webp',
+    '/hero-images/optimized/hero-7.webp',
+    '/hero-images/optimized/hero-8.webp'
 ]
 
 function calculateDaysRemaining(dateString: string) {
@@ -137,20 +137,60 @@ interface HomeHeroProps {
 }
 
 export function HomeHero({ upcomingRacing, upcomingEndurance, upcomingRally }: HomeHeroProps) {
+    const containerRef = useRef<HTMLDivElement>(null)
     const [currentIndex, setCurrentIndex] = useState(0)
     const [isFirstImageLoaded, setIsFirstImageLoaded] = useState(false)
+    const [loadedSlides, setLoadedSlides] = useState<number[]>([0])
+    const [isInView, setIsInView] = useState(true)
+    const [isTabVisible, setIsTabVisible] = useState(true)
 
     useEffect(() => {
-        const timer = setInterval(() => {
-            setCurrentIndex((prev) => (prev + 1) % heroImages.length)
-        }, 5000) // Change image every 5 seconds
-        return () => clearInterval(timer)
+        const handleVisibility = () => setIsTabVisible(!document.hidden)
+        handleVisibility()
+        document.addEventListener('visibilitychange', handleVisibility)
+
+        const el = containerRef.current
+        let observer: IntersectionObserver | null = null
+        if (el && typeof IntersectionObserver !== 'undefined') {
+            observer = new IntersectionObserver(
+                ([entry]) => setIsInView(entry.isIntersecting),
+                { threshold: 0.05 }
+            )
+            observer.observe(el)
+        }
+
+        return () => {
+            document.removeEventListener('visibilitychange', handleVisibility)
+            observer?.disconnect()
+        }
     }, [])
 
+    const isHeroActive = isInView && isTabVisible
+
+    useEffect(() => {
+        if (!isHeroActive) return
+        const timer = setInterval(() => {
+            setCurrentIndex((prev) => {
+                const next = (prev + 1) % heroImages.length
+                const upcoming = (next + 1) % heroImages.length
+                setLoadedSlides((loaded) => {
+                    if (loaded.includes(next) && loaded.includes(upcoming)) return loaded
+                    const updated = [...loaded]
+                    if (!updated.includes(next)) updated.push(next)
+                    if (!updated.includes(upcoming)) updated.push(upcoming)
+                    return updated
+                })
+                return next
+            })
+        }, 5000) // Change image every 5 seconds
+        return () => clearInterval(timer)
+    }, [isHeroActive])
+
     return (
-        <div className="relative w-full py-6 md:h-[82vh] md:min-h-[650px] flex items-center justify-center overflow-hidden bg-black">
+        <div ref={containerRef} className="relative w-full py-6 md:h-[82vh] md:min-h-[650px] flex items-center justify-center overflow-hidden bg-black">
             {/* Background Images */}
             {heroImages.map((src, index) => {
+                if (!loadedSlides.includes(index)) return null;
                 const isActive = index === currentIndex;
                 const isPrevious = index === (currentIndex - 1 + heroImages.length) % heroImages.length;
                 const shouldAnimateZoom = isActive || isPrevious;
@@ -165,9 +205,12 @@ export function HomeHero({ upcomingRacing, upcomingEndurance, upcomingRally }: H
                         fill
                         priority={index === 0}
                         onLoad={() => {
-                            if (index === 0) setIsFirstImageLoaded(true);
+                            if (index === 0) {
+                                setIsFirstImageLoaded(true);
+                                setLoadedSlides((prev) => (prev.includes(1) ? prev : [...prev, 1]));
+                            }
                         }}
-                        className={`object-cover transition-opacity duration-2000 ease-in-out ${isActive && isReady ? 'opacity-100' : 'opacity-0'} ${shouldAnimateZoom ? animClass : ''}`}
+                        className={`object-cover transition-opacity duration-2000 ease-in-out ${isActive && isReady ? 'opacity-100' : 'opacity-0'} ${shouldAnimateZoom ? animClass : ''} ${shouldAnimateZoom && !isHeroActive ? '[animation-play-state:paused]' : ''}`}
                     />
                 );
             })}

@@ -1,4 +1,4 @@
-import { getDriverBySlug } from "@/sanity/lib/client";
+import { client, getDriverBySlug } from "@/sanity/lib/client";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,6 +8,13 @@ import { RaceGallery } from "@/components/RaceGallery";
 
 export const revalidate = 3600; // Safety-net; ekte oppdateringer skjer via Sanity webhook (on-demand revalidation)
 import { urlFor } from "@/sanity/lib/image";
+
+export async function generateStaticParams() {
+    const drivers = await client.fetch<{ slug: string }[]>(
+        `*[_type == "driver" && defined(slug.current)] { "slug": slug.current }`
+    );
+    return drivers.map((driver) => ({ slug: driver.slug }));
+}
 
 export default async function DriverPage({ params }: { params: Promise<{ slug: string }> }) {
     const resolvedParams = await params;
@@ -24,7 +31,7 @@ export default async function DriverPage({ params }: { params: Promise<{ slug: s
                 {driver.carImage?.asset?._ref || driver.carImage?.asset?.url ? (
                     <div className="absolute inset-0">
                         <Image
-                            src={driver.carImage.asset.url || urlFor(driver.carImage).url()}
+                            src={urlFor(driver.carImage).width(1600).auto('format').quality(80).url()}
                             alt={driver.carImage.alt || `Bilen til ${driver.name}`}
                             fill
                             priority
@@ -69,7 +76,7 @@ export default async function DriverPage({ params }: { params: Promise<{ slug: s
                             <div className="md:hidden shrink-0 w-32 sm:w-36 aspect-square rounded-xl overflow-hidden mb-4 shadow-xl bg-slate-800 relative z-20">
                                 {driver.profileImage?.asset?._ref || driver.profileImage?.asset?.url ? (
                                     <Image
-                                        src={driver.profileImage.asset.url || urlFor(driver.profileImage).width(400).height(500).url()}
+                                        src={urlFor(driver.profileImage).width(400).height(500).auto('format').quality(80).url()}
                                         alt={driver.name}
                                         fill
                                         className="object-cover"
@@ -93,7 +100,7 @@ export default async function DriverPage({ params }: { params: Promise<{ slug: s
                     <div className="shrink-0 hidden md:block w-48 aspect-4/5 rounded-2xl overflow-hidden border-slate-900 shadow-xl bg-slate-800 relative z-20">
                         {driver.profileImage?.asset?._ref || driver.profileImage?.asset?.url ? (
                             <Image
-                                src={driver.profileImage.asset.url || urlFor(driver.profileImage).width(400).height(500).url()}
+                                src={urlFor(driver.profileImage).width(400).height(500).auto('format').quality(80).url()}
                                 alt={driver.name}
                                 fill
                                 className="object-cover"

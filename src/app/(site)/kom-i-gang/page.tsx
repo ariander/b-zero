@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import { ArrowRight, Wrench, IdentificationBadge, ShieldCheck, Lightning, CalendarPlus, Link as LinkIcon, ShoppingCart, WarningIcon } from '@phosphor-icons/react/dist/ssr'
 export const metadata = {
     title: 'Kom i gang - B-Zero Racing',
@@ -11,7 +12,7 @@ export default function KomIGangPage() {
             {/* Header Section */}
             <section className="bg-slate-900 text-white py-10 md:py-20 relative overflow-hidden">
                 <Image
-                    src="/C1-24h-190428-146.JPG"
+                    src="/C1-24h-190428-146.webp"
                     alt="B-Zero Racing 24h"
                     fill
                     className="object-cover object-center z-0 opacity-20 mix-blend-luminosity"
@@ -29,7 +30,7 @@ export default function KomIGangPage() {
                     {/* Promo Boxes i Hero */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-6xl mx-auto">
                         {/* Promo 1: Leiebørs */}
-                        <a href="/leiebors" className="group bg-linear-to-r from-blue-600/90 to-blue-800/90 backdrop-blur-sm rounded-3xl p-6 md:p-8 shadow-2xl text-white flex flex-col items-start justify-between gap-4 text-left border border-white/10 hover:scale-[1.02] transition-all cursor-pointer">
+                        <Link href="/leiebors" className="group bg-linear-to-r from-blue-600/90 to-blue-800/90 backdrop-blur-sm rounded-3xl p-6 md:p-8 shadow-2xl text-white flex flex-col items-start justify-between gap-4 text-left border border-white/10 hover:scale-[1.02] transition-all cursor-pointer">
                             <div className="w-full">
                                 <div className="flex items-center justify-between w-full mb-2">
                                     <h2 className="text-xl md:text-2xl font-conthrax uppercase tracking-wider drop-shadow-md">Prøve B-Zero?</h2>
@@ -37,10 +38,10 @@ export default function KomIGangPage() {
                                 </div>
                                 <p className="text-blue-100 text-base md:text-lg pr-8">Finn ledig bil for sesongen, trening eller enkelte løp.</p>
                             </div>
-                        </a>
+                        </Link>
 
                         {/* Promo 2: Talentutvikling */}
-                        <a href="/talentutvikling" className="group bg-linear-to-r from-amber-500/90 to-amber-700/90 backdrop-blur-sm rounded-3xl p-6 md:p-8 shadow-2xl text-white flex flex-col items-start justify-between gap-4 text-left border border-white/10 hover:scale-[1.02] transition-all cursor-pointer">
+                        <Link href="/talentutvikling" className="group bg-linear-to-r from-amber-500/90 to-amber-700/90 backdrop-blur-sm rounded-3xl p-6 md:p-8 shadow-2xl text-white flex flex-col items-start justify-between gap-4 text-left border border-white/10 hover:scale-[1.02] transition-all cursor-pointer">
                             <div className="w-full">
                                 <div className="flex items-center justify-between w-full mb-2">
                                     <h2 className="text-xl md:text-2xl font-conthrax uppercase tracking-wider drop-shadow-md">Talentutvikling</h2>
@@ -48,7 +49,7 @@ export default function KomIGangPage() {
                                 </div>
                                 <p className="text-amber-100 text-base md:text-lg pr-8">Er du Bilsporttalentet 2026? Les om talentutvikling her.</p>
                             </div>
-                        </a>
+                        </Link>
                     </div>
                 </div>
             </section>
@@ -147,17 +148,17 @@ export default function KomIGangPage() {
                                 <li><strong>5-dørs vs. 3-dørs:</strong> 5-dørs er marginalt tyngre, men har langt bedre tilgang på deler i Norge. Er føreren lett, slipper man kanskje ballast.</li>
                                 <li><strong>Rustfelle:</strong> Sjekk spesielt innfestingen der bakakselen er boltet til karosseriet før du handler.</li>
                             </ul>
-                            <a href="/byggeguide#donorbil" className="text-xs font-bold uppercase tracking-wider text-brand-red hover:underline inline-flex items-center gap-1">
+                            <Link href="/byggeguide#donorbil" className="text-xs font-bold uppercase tracking-wider text-brand-red hover:underline inline-flex items-center gap-1">
                                 Les råd om valg av donorbil i Byggeguiden <ArrowRight size={14} weight="bold" />
-                            </a>
+                            </Link>
                         </div>
 
                         <p className="text-lg text-slate-600 leading-relaxed font-light mb-8 max-w-3xl">
                             Byggeprosessen er overkommelig for de fleste med litt skruerfaring, men det er strenge krav til sikkerhetsutstyr og oppsett. Vi har samlet alt du trenger å vite om demontering, sveising av bur, understell og særregler i en egen byggeguide.
                         </p>
-                        <a href="/byggeguide" className="inline-flex items-center gap-2 bg-brand-red hover:bg-red-700 text-white font-conthrax text-sm uppercase tracking-wider py-4 px-8 rounded-xl transition-colors shadow-sm">
+                        <Link href="/byggeguide" className="inline-flex items-center gap-2 bg-brand-red hover:bg-red-700 text-white font-conthrax text-sm uppercase tracking-wider py-4 px-8 rounded-xl transition-colors shadow-sm">
                             Gå til byggeguiden <ArrowRight size={20} weight="bold" />
-                        </a>
+                        </Link>
                     </div>
                 </section>
 
@@ -222,9 +223,9 @@ export default function KomIGangPage() {
                                 NBF Bilsportboka § 304
                             </a>{' '}
                             samt{' '}
-                            <a href="/reglement" className="text-brand-red underline underline-offset-2 hover:no-underline font-medium">
+                            <Link href="/reglement" className="text-brand-red underline underline-offset-2 hover:no-underline font-medium">
                                 Klassereglementet for B-Zero
-                            </a>.
+                            </Link>.
                         </p>
                         <p className="text-slate-600 leading-relaxed font-light">
                             Nasjonale klasser har enkelte særnorske lempinger på utløpsdato for stol for å holde kostnadene nede, mens kravene til hjelm, sikkerhetssele og brannsikkerhet er absolutte. Sikkerhetsutstyret ditt må være homologert (sertifisert) av FIA — datostemplingen er avgjørende, og her finnes det ingen logiske argumenter for å spare penger.
@@ -501,18 +502,18 @@ export default function KomIGangPage() {
                             </h3>
                             <p className="text-slate-500 text-xs">Reglementsidene for Norsk Bilsport.</p>
                         </a>
-                        <a href="/reglement" className="bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-800 hover:border-brand-red transition group">
+                        <Link href="/reglement" className="bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-800 hover:border-brand-red transition group">
                             <h3 className="font-bold text-white text-sm uppercase tracking-wide mb-1 flex items-center gap-2">
                                 Teknisk Reglement B-Zero <ArrowRight size={14} className="text-brand-red group-hover:translate-x-1 transition-transform" />
                             </h3>
                             <p className="text-slate-400 text-xs">Våre egne klasseregler for oppsett og justeringer.</p>
-                        </a>
-                        <a href="/tiltrekkingsmomenter" className="bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-800 hover:border-brand-red transition group">
+                        </Link>
+                        <Link href="/tiltrekkingsmomenter" className="bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-800 hover:border-brand-red transition group">
                             <h3 className="font-bold text-white text-sm uppercase tracking-wide mb-1 flex items-center gap-2">
                                 Tiltrekkingsmomenter <ArrowRight size={14} className="text-brand-red group-hover:translate-x-1 transition-transform" />
                             </h3>
                             <p className="text-slate-400 text-xs">Nm-verdier for bolter over hele bilen, med søk.</p>
-                        </a>
+                        </Link>
                     </div>
 
                     <div className="flex items-center gap-4 mt-20 mb-8">

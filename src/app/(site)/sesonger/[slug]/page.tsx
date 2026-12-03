@@ -1,4 +1,5 @@
-import { getRaceBySlug } from "@/sanity/lib/client";
+import { client, getRaceBySlug } from "@/sanity/lib/client";
+import { optimizeSanityUrl } from "@/sanity/lib/image";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,6 +11,13 @@ import { RaceImageUploader } from "@/components/RaceImageUploader";
 import { WeatherWidget } from "@/components/WeatherWidget";
 
 export const revalidate = 3600; // Safety-net; ekte oppdateringer skjer via Sanity webhook (on-demand revalidation)
+
+export async function generateStaticParams() {
+    const races = await client.fetch<{ slug: string }[]>(
+        `*[_type == "race" && defined(slug.current)] { "slug": slug.current }`
+    );
+    return races.map((race) => ({ slug: race.slug }));
+}
 
 export async function generateMetadata(
     { params }: { params: Promise<{ slug: string }> },
@@ -86,7 +94,7 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                 {race.mainImage?.asset?.url ? (
                     <div className="absolute inset-0">
                         <Image
-                            src={race.mainImage.asset.url}
+                            src={optimizeSanityUrl(race.mainImage.asset.url, 1600)}
                             alt={race.title}
                             fill
                             priority
@@ -97,7 +105,7 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                 ) : race.track?.thumbnail?.asset?.url ? (
                     <div className="absolute inset-0">
                         <Image
-                            src={race.track.thumbnail.asset.url}
+                            src={optimizeSanityUrl(race.track.thumbnail.asset.url, 1600)}
                             alt={race.track.name}
                             fill
                             priority
@@ -267,12 +275,12 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                                             <>
                                                 {race.track.trackMap?.asset?.url && (
                                                     <div className="relative w-full aspect-square mb-0 group-hover:scale-[1.02] transition-transform">
-                                                        <Image src={race.track.trackMap.asset.url} alt={`Banekart ${race.track.name}`} fill className="object-contain" />
+                                                        <Image src={optimizeSanityUrl(race.track.trackMap.asset.url, 800)} alt={`Banekart ${race.track.name}`} fill className="object-contain" />
                                                     </div>
                                                 )}
                                                 {race.track.logo?.asset?.url && (
                                                     <div className="relative w-3/4 h-24 px-16 mb-4 shrink-0 group-hover:scale-[1.02] transition-transform">
-                                                        <Image src={race.track.logo.asset.url} alt={race.track.name} fill className="object-contain" />
+                                                        <Image src={optimizeSanityUrl(race.track.logo.asset.url, 400)} alt={race.track.name} fill className="object-contain" />
                                                     </div>
                                                 )}
                                             </>
@@ -288,12 +296,12 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
                                             <>
                                                 {race.track.trackMap?.asset?.url && (
                                                     <div className="relative w-full aspect-square mb-0">
-                                                        <Image src={race.track.trackMap.asset.url} alt={`Banekart ${race.track.name}`} fill className="object-contain" />
+                                                        <Image src={optimizeSanityUrl(race.track.trackMap.asset.url, 800)} alt={`Banekart ${race.track.name}`} fill className="object-contain" />
                                                     </div>
                                                 )}
                                                 {race.track.logo?.asset?.url && (
                                                     <div className="relative w-3/4 h-24 px-16 mb-4 shrink-0">
-                                                        <Image src={race.track.logo.asset.url} alt={race.track.name} fill className="object-contain" />
+                                                        <Image src={optimizeSanityUrl(race.track.logo.asset.url, 400)} alt={race.track.name} fill className="object-contain" />
                                                     </div>
                                                 )}
                                             </>

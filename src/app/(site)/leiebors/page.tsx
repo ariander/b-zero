@@ -6,6 +6,8 @@ import { EnvelopeSimple, Phone, CarProfile, CalendarBlank, Tag, Plus, FlagChecke
 import { ImageGallery } from '@/components/ImageGallery';
 import { ObfuscatedEmail } from '@/components/ObfuscatedEmail';
 
+export const revalidate = 3600; // Safety-net; ekte oppdateringer skjer via Sanity webhook (on-demand revalidation)
+
 export const metadata = {
     title: 'Leiebørs | B-Zero Racing',
     description: 'Har du lyst til å prøve B-Zero? Her finner du biler og seter til leie for løp eller testing.',
@@ -18,7 +20,7 @@ export default async function LeieborsPage() {
         <div className="bg-slate-100 min-h-screen pb-24">
             <div className="bg-slate-900 text-white py-20 relative overflow-hidden">
                 <Image
-                    src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?q=80&w=2070&auto=format&fit=crop"
+                    src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?q=75&w=1400&fm=webp&auto=format&fit=crop"
                     alt="Racing Car"
                     fill
                     className="object-cover object-center z-0 opacity-20 mix-blend-luminosity"

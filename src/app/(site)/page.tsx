@@ -10,11 +10,11 @@ import { MerchBanner } from '@/components/MerchBanner'
 export const revalidate = 3600; // Safety-net; ekte oppdateringer skjer via Sanity webhook (on-demand revalidation)
 
 export default async function Home() {
-  const latestPosts = await getLatestPosts(4)
-  const upcomingRaces = await getUpcomingRaces()
-
-  // Fetch and split target year's races (2027)
-  const calendarYear = await getCalendarYear()
+  const [latestPosts, upcomingRaces, calendarYear] = await Promise.all([
+    getLatestPosts(4),
+    getUpcomingRaces(),
+    getCalendarYear(),
+  ])
   const currentYearRaces = await getCurrentYearRaces(calendarYear)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const racingRaces = currentYearRaces.filter((r: any) => r.raceCategory === 'racing' || !r.raceCategory)

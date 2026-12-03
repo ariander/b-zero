@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { Upload, X, CheckCircle, WarningCircle, CircleNotch } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
-import imageCompression from 'browser-image-compression';
 
 export function DriverForm() {
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -58,6 +57,7 @@ export function DriverForm() {
                 useWebWorker: true,
             };
             try {
+                const { default: imageCompression } = await import('browser-image-compression');
                 return await imageCompression(file, options);
             } catch (error) {
                 console.error('Error compressing image:', error);

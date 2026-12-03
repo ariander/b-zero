@@ -1,4 +1,4 @@
-import { getPostBySlug } from "@/sanity/lib/client";
+import { client, getPostBySlug } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -9,6 +9,13 @@ import { CustomPortableText } from "@/components/CustomPortableText";
 import ShareButton from "@/components/ShareButton";
 
 export const revalidate = 3600; // Safety-net; ekte oppdateringer skjer via Sanity webhook (on-demand revalidation)
+
+export async function generateStaticParams() {
+    const posts = await client.fetch<{ slug: string }[]>(
+        `*[_type == "post" && defined(slug.current)] { "slug": slug.current }`
+    );
+    return posts.map((post) => ({ slug: post.slug }));
+}
 
 export async function generateMetadata(
     { params }: { params: Promise<{ slug: string }> },

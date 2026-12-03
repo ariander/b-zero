@@ -25,8 +25,10 @@ interface Post {
 }
 
 export default async function NyheterPage() {
-    const posts: Post[] = await getPosts();
-    const currentYear = await getCalendarYear();
+    const [posts, currentYear]: [Post[], number] = await Promise.all([
+        getPosts(),
+        getCalendarYear(),
+    ]);
     // Use the Race interface for upcomingRaces to satisfy YearTimeline props
     const upcomingRaces: Race[] = await getCurrentYearRaces(currentYear);
 
@@ -72,7 +74,7 @@ export default async function NyheterPage() {
                                                     <div className="relative w-full sm:w-1/3 md:w-64 aspect-video sm:aspect-auto shrink-0 bg-slate-100 border-b sm:border-b-0 sm:border-r border-slate-200 overflow-hidden">
                                                         {post.mainImage?.asset?._id ? (
                                                             <Image
-                                                                src={urlFor(post.mainImage).width(800).url()}
+                                                                src={urlFor(post.mainImage).width(800).auto('format').quality(80).url()}
                                                                 alt={post.title}
                                                                 fill
                                                                 className="object-cover group-hover:scale-105 transition duration-700"

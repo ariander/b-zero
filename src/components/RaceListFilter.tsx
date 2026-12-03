@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { FlagCheckered, Gauge, FilePdf, CheckCircle, MapPin, MagnifyingGlass, XCircle, Info, CalendarBlank } from "@phosphor-icons/react";
+import { optimizeSanityUrl } from '@/sanity/lib/image';
 import type { Race } from '@/app/(site)/sesonger/page';
 
 interface SeasonDoc {
@@ -135,14 +136,6 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
     const sortedSeasons = Object.keys(groupedRaces)
         .map(Number)
         .sort((a, b) => b - a);
-
-    // Don't render until mounted to avoid hydration errors if localStorage diffs from server SSR
-    if (!isMounted) {
-        return <div className="animate-pulse space-y-8">
-            <div className="h-36 bg-slate-900 -mx-4 rounded-3xl"></div>
-            <div className="h-[500px] bg-slate-900 rounded-2xl w-full"></div>
-        </div>;
-    }
 
     return (
         <div className="space-y-8">
@@ -375,21 +368,21 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                                                     {/* Track Logo Overlay */}
                                                     {race.track?.logo?.asset?.url && (
                                                         <div className="absolute top-3 right-3 z-20 w-24 h-12 bg-white shadow-xl rounded-xl p-2 flex items-center justify-center border border-slate-100">
-                                                            <Image src={race.track.logo.asset.url} alt={race.track.name} fill className="object-contain p-1.5" />
+                                                            <Image src={optimizeSanityUrl(race.track.logo.asset.url, 240)} alt={race.track.name} fill className="object-contain p-1.5" />
                                                         </div>
                                                     )}
 
                                                     {/* Main Image or Track Thumbnail Fallback */}
                                                     {race.mainImage?.asset?.url ? (
                                                         <Image
-                                                            src={race.mainImage.asset.url}
+                                                            src={optimizeSanityUrl(race.mainImage.asset.url, 800)}
                                                             alt={race.title}
                                                             fill
                                                             className="object-cover group-hover:scale-105 transition duration-700"
                                                         />
                                                     ) : race.track?.thumbnail?.asset?.url ? (
                                                         <Image
-                                                            src={race.track.thumbnail.asset.url}
+                                                            src={optimizeSanityUrl(race.track.thumbnail.asset.url, 800)}
                                                             alt={race.track.name}
                                                             fill
                                                             className="object-cover group-hover:scale-105 transition duration-700"
@@ -417,7 +410,7 @@ export default function RaceListFilter({ initialRaces, seasonDocs }: RaceListFil
                                                         <div className="absolute inset-0 flex items-center justify-center opacity-[0.06] pointer-events-none z-0">
                                                             <div className="relative w-[150%] h-[150%]">
                                                                 <Image
-                                                                    src={race.track.trackMap.asset.url}
+                                                                    src={optimizeSanityUrl(race.track.trackMap.asset.url, 400)}
                                                                     alt={race.track.name}
                                                                     fill
                                                                     className="object-contain"
