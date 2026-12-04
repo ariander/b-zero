@@ -21,7 +21,7 @@ export default async function LeieborsPage() {
             <div className="bg-slate-900 text-white py-20 relative overflow-hidden">
                 <Image
                     src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?q=75&w=1400&fm=webp&auto=format&fit=crop"
-                    alt="Racing Car"
+                    alt="B-Zero Racing bil"
                     fill
                     className="object-cover object-center z-0 opacity-20 mix-blend-luminosity"
                     priority
