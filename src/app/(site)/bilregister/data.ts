@@ -12,7 +12,7 @@ export interface CarEntry {
 // Bilregister for bygde B-Zero-biler i Norge (sorteres automatisk i visningen).
 // - Racingbiler bruker `startNumber` og `license: 'racing'`.
 // - Rallybiler bruker `regNumber` og `license: 'rally'`.
-// - Kombibiler bruker `startNumber`, valgfritt `regNumber` og `license: 'kombi'`.
+// - Kombibiler bruker `startNumber` og/eller `regNumber` og `license: 'kombi'`.
 export const cars: CarEntry[] = [
     { startNumber: '3', carModel: 'Citroën C1', owner: 'Alf Peelen', license: 'racing' },
     { startNumber: '4', carModel: 'Citroën C1', owner: 'Gunnar Fadum', license: 'racing' },
@@ -74,11 +74,21 @@ export const cars: CarEntry[] = [
     // Rallybiler
     { regNumber: 'PD 27331', carModel: 'Toyota Aygo', owner: 'Ståle Hovda', license: 'rally' },
     { regNumber: 'PP 84272', carModel: 'Citroën C1', owner: 'Birk August Larsen', license: 'rally' },
-    { regNumber: 'GA 51465', carModel: 'Toyota Aygo', owner: 'Joakim Sveen', license: 'rally' },
+    { regNumber: 'AA 51465', carModel: 'Toyota Aygo', owner: 'Joakim Sveen', license: 'rally' },
     { regNumber: 'FT 30754', carModel: 'Citroën C1', owner: 'Rune Iversen', license: 'rally' },
     { regNumber: 'DL 83819', carModel: 'Toyota Aygo', owner: 'Kristian Svendsen', license: 'rally' },
-    { regNumber: 'DN 47483', carModel: 'Citroën C1', owner: 'Ståle Hovda', license: 'rally' },
+    { regNumber: 'DN 47843', carModel: 'Citroën C1', owner: 'Ståle Hovda', license: 'rally' },
     { regNumber: 'RJ 60598', carModel: 'Peugeot 107', owner: 'Adrian Hegna', license: 'rally' },
     { regNumber: 'RJ 98001', carModel: 'Citroën C1', owner: 'Maren Fulsås', license: 'rally' },
     { regNumber: 'PP 71512', carModel: 'Peugeot 107', owner: 'Lars Brænna', license: 'rally' },
+    { regNumber: 'ZH 17906', carModel: 'Toyota Aygo', owner: 'Thomas Johansen', license: 'kombi' },
+    { regNumber: 'BR 89905', carModel: 'Toyota Aygo', owner: 'Olav Rune Fossmo', license: 'rally' },
+    { regNumber: 'DL 74428', carModel: 'Toyota Aygo', owner: 'Tom Heitmann', license: 'rally' },
+    { regNumber: 'AE 26102', carModel: 'Citroën C1', owner: 'Dan René Larsen', license: 'rally' },
+    { regNumber: 'DP 19161', carModel: 'Toyota Aygo', owner: 'Joakim Sveen', license: 'rally' },
+    { regNumber: 'RK 18497', carModel: 'Citroën C1', owner: 'KNA Stavanger', license: 'rally' },
+    { regNumber: 'PP 90318', carModel: 'Citroën C1', owner: 'Per Stian Schulstad', license: 'rally' },
+    { regNumber: 'AS 32259', carModel: 'Toyota Aygo', owner: 'Ståle Hovda', license: 'rally' },
+    { regNumber: 'AJ 71600', carModel: 'Toyota Aygo', owner: 'Andreas Viksmoen', license: 'rally' },
+    { regNumber: 'SU 88645', carModel: 'Toyota Aygo', owner: 'Odd Henriksen', license: 'rally' },
 ];
