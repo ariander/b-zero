@@ -16,6 +16,7 @@ export interface CarEntry {
 export const cars: CarEntry[] = [
     { startNumber: '3', carModel: 'Citroën C1', owner: 'Alf Peelen', license: 'racing' },
     { startNumber: '4', carModel: 'Citroën C1', owner: 'Gunnar Fadum', license: 'racing' },
+    { startNumber: '5', owner: 'Torbjørn Østland', license: 'racing' },
     { startNumber: '6', carModel: 'Toyota Aygo', owner: 'Arild Andersen', license: 'racing' },
     { startNumber: '7', carModel: 'Citroën C1', owner: 'Roger Iversen', license: 'racing' },
     { startNumber: '11', carModel: 'Citroën C1', owner: 'Adolfsen Motorsport', license: 'racing' },
@@ -55,6 +56,7 @@ export const cars: CarEntry[] = [
     { startNumber: '90', carModel: 'Citroën C1', owner: 'Odd Henriksen', license: 'kombi' },
     { startNumber: '91', carModel: 'Citroën C1', owner: 'Ståle Hovda', license: 'kombi' },
     { startNumber: '96', carModel: 'Citroën C1', owner: 'Lars Petter Rogstad', license: 'racing' },
+    { startNumber: '98', owner: 'Joakim Sveen', license: 'racing' },
     { startNumber: '99', owner: 'Kristen Igland', license: 'racing' },
     { startNumber: '107', carModel: 'Peugeot 107', owner: 'Sondre Karlsen', license: 'racing' },
     { startNumber: '177', carModel: 'Citroën C1', owner: 'Gunnar Fadum', license: 'racing' },
@@ -78,4 +80,5 @@ export const cars: CarEntry[] = [
     { regNumber: 'DN 47483', carModel: 'Citroën C1', owner: 'Ståle Hovda', license: 'rally' },
     { regNumber: 'RJ 60598', carModel: 'Peugeot 107', owner: 'Adrian Hegna', license: 'rally' },
     { regNumber: 'RJ 98001', carModel: 'Citroën C1', owner: 'Maren Fulsås', license: 'rally' },
+    { regNumber: 'PP 71512', carModel: 'Peugeot 107', owner: 'Lars Brænna', license: 'rally' },
 ];
