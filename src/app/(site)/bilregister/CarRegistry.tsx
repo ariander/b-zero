@@ -1,10 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { MagnifyingGlass, XCircle, Car, FlagCheckered, TreeEvergreen } from '@phosphor-icons/react';
+import { MagnifyingGlass, XCircle, Car, FlagCheckered, TreeEvergreen, BookmarkSimple } from '@phosphor-icons/react';
 import type { CarEntry, CarLicense } from './data';
 
-type LicenseFilter = 'all' | 'racing' | 'rally';
+type LicenseFilter = 'all' | 'racing' | 'rally' | 'reserved';
 type ModelFilter = 'all' | 'Citroën C1' | 'Toyota Aygo' | 'Peugeot 107';
 
 interface Props {
@@ -19,10 +19,14 @@ const MODEL_FILTERS: { id: ModelFilter; label: string }[] = [
 ];
 
 function getCarKey(car: CarEntry, idx: number): string {
-    return `${car.license}-${car.startNumber ?? 'nostart'}-${car.regNumber ?? 'noreg'}-${idx}`;
+    return `${car.license}-${car.reserved ? 'reserved' : 'built'}-${car.startNumber ?? 'nostart'}-${car.regNumber ?? 'noreg'}-${idx}`;
 }
 
-function CarModelBadge({ model }: { model?: string }) {
+function CarModelBadge({ model, reserved }: { model?: string; reserved?: boolean }) {
+    if (!model && reserved) {
+        return <span className="text-slate-400 text-xs font-normal italic whitespace-nowrap">Ikke bygget</span>;
+    }
+
     if (!model) {
         return <span className="text-slate-400 font-normal">—</span>;
     }
@@ -45,7 +49,16 @@ function CarModelBadge({ model }: { model?: string }) {
     );
 }
 
-function LicenseBadge({ license }: { license: CarLicense }) {
+function LicenseBadge({ license, reserved }: { license: CarLicense; reserved?: boolean }) {
+    if (reserved) {
+        return (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-dashed bg-white text-slate-700 border-slate-400 whitespace-nowrap">
+                <BookmarkSimple size={13} weight="fill" className="text-slate-500 shrink-0" />
+                <span>Reservert</span>
+            </span>
+        );
+    }
+
     if (license === 'kombi') {
         return (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border bg-purple-50 text-purple-900 border-purple-200 whitespace-nowrap">
@@ -83,7 +96,13 @@ function CarIdentifier({ car, licenseFilter }: { car: CarEntry; licenseFilter: L
     return (
         <div className="flex flex-wrap items-center gap-2">
             {car.startNumber && (
-                <span className="inline-flex items-center justify-center min-w-12 px-2.5 py-1 rounded-lg bg-slate-900 text-white font-sans font-extrabold tabular-nums text-base tracking-wide">
+                <span
+                    className={
+                        car.reserved
+                            ? 'inline-flex items-center justify-center min-w-12 px-2.5 py-1 rounded-lg border-2 border-dashed border-slate-400 bg-slate-100 text-slate-700 font-sans font-extrabold tabular-nums text-base tracking-wide'
+                            : 'inline-flex items-center justify-center min-w-12 px-2.5 py-1 rounded-lg bg-slate-900 text-white font-sans font-extrabold tabular-nums text-base tracking-wide'
+                    }
+                >
                     {car.startNumber}
                 </span>
             )}
@@ -104,13 +123,16 @@ export default function CarRegistry({ cars }: Props) {
     const [licenseFilter, setLicenseFilter] = useState<LicenseFilter>('all');
     const [modelFilter, setModelFilter] = useState<ModelFilter>('all');
 
+    const builtCars = useMemo(() => cars.filter((c) => !c.reserved), [cars]);
+
     const licenseCounts = useMemo(
         () => ({
-            all: cars.length,
-            racing: cars.filter((c) => c.license === 'racing' || c.license === 'kombi').length,
-            rally: cars.filter((c) => c.license === 'rally' || c.license === 'kombi').length,
+            all: builtCars.length,
+            racing: builtCars.filter((c) => c.license === 'racing' || c.license === 'kombi').length,
+            rally: builtCars.filter((c) => c.license === 'rally' || c.license === 'kombi').length,
+            reserved: cars.filter((c) => c.reserved).length,
         }),
-        [cars]
+        [cars, builtCars]
     );
 
     const normalizedQuery = searchQuery.trim().replace(/^#/, '').toLowerCase();
@@ -119,10 +141,13 @@ export default function CarRegistry({ cars }: Props) {
         const terms = normalizedQuery ? normalizedQuery.split(/\s+/).filter(Boolean) : [];
 
         return cars.filter((car) => {
+            if (licenseFilter === 'reserved' && !car.reserved) {
+                return false;
+            }
             if (licenseFilter === 'racing' && car.license !== 'racing' && car.license !== 'kombi') {
                 return false;
             }
-            if (licenseFilter === 'rally' && car.license !== 'rally' && car.license !== 'kombi') {
+            if (licenseFilter === 'rally' && (car.reserved || (car.license !== 'rally' && car.license !== 'kombi'))) {
                 return false;
             }
 
@@ -139,6 +164,7 @@ export default function CarRegistry({ cars }: Props) {
                     car.owner || '',
                     car.carModel || '',
                     car.license === 'kombi' ? 'racing rally kombi kombilisens' : car.license,
+                    car.reserved ? 'reservert reserverte' : '',
                 ]
                     .join(' ')
                     .toLowerCase();
@@ -151,6 +177,9 @@ export default function CarRegistry({ cars }: Props) {
             return true;
         });
     }, [cars, normalizedQuery, licenseFilter, modelFilter]);
+
+    const filteredBuiltCount = filteredCars.filter((c) => !c.reserved).length;
+    const filteredReservedCount = filteredCars.length - filteredBuiltCount;
 
     const hasActiveFilters = searchQuery.trim() !== '' || licenseFilter !== 'all' || modelFilter !== 'all';
 
@@ -165,7 +194,7 @@ export default function CarRegistry({ cars }: Props) {
             {/* License, Search & Model Filter */}
             <div className="bg-white rounded-2xl p-5 md:p-6 border border-slate-200 shadow-sm space-y-4">
                 {/* Discipline / License Tabs */}
-                <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrer etter gren">
+                <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrer etter gren eller status">
                     <button
                         type="button"
                         aria-pressed={licenseFilter === 'all'}
@@ -241,6 +270,35 @@ export default function CarRegistry({ cars }: Props) {
                             {licenseCounts.rally}
                         </span>
                     </button>
+
+                    {licenseCounts.reserved > 0 && (
+                        <button
+                            type="button"
+                            aria-pressed={licenseFilter === 'reserved'}
+                            onClick={() => setLicenseFilter('reserved')}
+                            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition cursor-pointer border ${
+                                licenseFilter === 'reserved'
+                                    ? 'bg-slate-700 text-white border-slate-700 shadow-xs'
+                                    : 'bg-white text-slate-700 border-dashed border-slate-300 hover:bg-slate-100'
+                            }`}
+                        >
+                            <BookmarkSimple
+                                size={16}
+                                weight="fill"
+                                className={licenseFilter === 'reserved' ? 'text-white' : 'text-slate-500'}
+                            />
+                            <span>Reservert</span>
+                            <span
+                                className={`px-2 py-0.5 rounded-full text-xs tabular-nums ${
+                                    licenseFilter === 'reserved'
+                                        ? 'bg-white/20 text-white'
+                                        : 'bg-slate-200/80 text-slate-700'
+                                }`}
+                            >
+                                {licenseCounts.reserved}
+                            </span>
+                        </button>
+                    )}
                 </div>
 
                 {/* Search Input */}
@@ -294,8 +352,24 @@ export default function CarRegistry({ cars }: Props) {
 
                     <div className="flex items-center gap-3 text-sm text-slate-500">
                         <span>
-                            Viser <strong className="text-slate-900">{filteredCars.length}</strong> av{' '}
-                            <strong className="text-slate-900">{cars.length}</strong> biler
+                            {licenseFilter === 'reserved' ? (
+                                <>
+                                    Viser <strong className="text-slate-900">{filteredReservedCount}</strong>{' '}
+                                    {filteredReservedCount === 1 ? 'reservert startnummer' : 'reserverte startnummer'}
+                                </>
+                            ) : (
+                                <>
+                                    Viser <strong className="text-slate-900">{filteredBuiltCount}</strong> av{' '}
+                                    <strong className="text-slate-900">{builtCars.length}</strong> biler
+                                    {filteredReservedCount > 0 && (
+                                        <span className="text-slate-400">
+                                            {' '}
+                                            (+ {filteredReservedCount}{' '}
+                                            {filteredReservedCount === 1 ? 'reservert nr.' : 'reserverte nr.'})
+                                        </span>
+                                    )}
+                                </>
+                            )}
                         </span>
                         {hasActiveFilters && (
                             <button
@@ -337,7 +411,7 @@ export default function CarRegistry({ cars }: Props) {
                                 <tr className="bg-slate-900 text-white text-xs font-conthrax uppercase tracking-wider">
                                     <th scope="col" className="py-4 px-5 w-52">Startnr. / Reg.nr.</th>
                                     <th scope="col" className="py-4 px-5">Eier</th>
-                                    <th scope="col" className="py-4 px-5 w-44">Lisens</th>
+                                    <th scope="col" className="py-4 px-5 w-44">Lisens / Status</th>
                                     <th scope="col" className="py-4 px-5 w-44">Biltype</th>
                                 </tr>
                             </thead>
@@ -345,7 +419,11 @@ export default function CarRegistry({ cars }: Props) {
                                 {filteredCars.map((car, idx) => (
                                     <tr
                                         key={getCarKey(car, idx)}
-                                        className="hover:bg-slate-50 transition-colors"
+                                        className={
+                                            car.reserved
+                                                ? 'bg-slate-50/70 hover:bg-slate-100/70 transition-colors'
+                                                : 'hover:bg-slate-50 transition-colors'
+                                        }
                                     >
                                         <td className="py-4 px-5">
                                             <CarIdentifier car={car} licenseFilter={licenseFilter} />
@@ -358,10 +436,10 @@ export default function CarRegistry({ cars }: Props) {
                                             )}
                                         </td>
                                         <td className="py-4 px-5">
-                                            <LicenseBadge license={car.license} />
+                                            <LicenseBadge license={car.license} reserved={car.reserved} />
                                         </td>
                                         <td className="py-4 px-5">
-                                            <CarModelBadge model={car.carModel} />
+                                            <CarModelBadge model={car.carModel} reserved={car.reserved} />
                                         </td>
                                     </tr>
                                 ))}
@@ -374,7 +452,11 @@ export default function CarRegistry({ cars }: Props) {
                         {filteredCars.map((car, idx) => (
                             <div
                                 key={getCarKey(car, idx)}
-                                className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5"
+                                className={`rounded-2xl border p-4 shadow-xs space-y-2.5 ${
+                                    car.reserved
+                                        ? 'bg-slate-50/90 border-dashed border-slate-300'
+                                        : 'bg-white border-slate-200'
+                                }`}
                             >
                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                                     <CarIdentifier car={car} licenseFilter={licenseFilter} />
@@ -387,8 +469,8 @@ export default function CarRegistry({ cars }: Props) {
                                     </div>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                    <LicenseBadge license={car.license} />
-                                    <CarModelBadge model={car.carModel} />
+                                    <LicenseBadge license={car.license} reserved={car.reserved} />
+                                    <CarModelBadge model={car.carModel} reserved={car.reserved} />
                                 </div>
                             </div>
                         ))}

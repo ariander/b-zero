@@ -4,9 +4,11 @@ import { Car, ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import CarRegistry from './CarRegistry';
 import { cars } from './data';
 
+const builtCarsCount = cars.filter((car) => !car.reserved).length;
+
 export const metadata = {
     title: 'Bilregister | B-Zero Racing',
-    description: `Oversikt over alle ${cars.length} bygde B-Zero-biler i Norge for racing og rally — startnummer, registreringsnummer, eiere og biltype.`,
+    description: `Oversikt over alle ${builtCarsCount} bygde B-Zero-biler i Norge for racing og rally — startnummer, registreringsnummer, eiere og biltype.`,
 };
 
 const sortedCars = [...cars].sort((a, b) => {
@@ -44,7 +46,7 @@ export default function BilregisterPage() {
                         Bilregister
                     </h1>
                     <p className="text-xl text-slate-300 font-light leading-relaxed">
-                        Oversikt over alle <strong className="font-bold text-white">{sortedCars.length}</strong> bygde B-Zero-biler i Norge for racing og rally — med startnummer, reg.nr., eier og biltype.
+                        Oversikt over alle <strong className="font-bold text-white">{builtCarsCount}</strong> bygde B-Zero-biler i Norge for racing og rally — med startnummer, reg.nr., eier og biltype.
                     </p>
                 </div>
             </section>
@@ -60,7 +62,7 @@ export default function BilregisterPage() {
                             Mangler det info om din bil?
                         </h2>
                         <p className="text-slate-600 text-sm md:text-base max-w-2xl">
-                            Har du bygget en ny racing- eller rallybil, fått startnummer/reg.nr., eller byttet eier? Ta kontakt med oss så oppdaterer vi registeret.
+                            Har du bygget en ny racing- eller rallybil, fått startnummer/reg.nr., ønsker å reservere et startnummer, eller byttet eier? Ta kontakt med oss så oppdaterer vi registeret.
                         </p>
                     </div>
                     <Link

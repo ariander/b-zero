@@ -7,12 +7,14 @@ export interface CarEntry {
     carModel?: CarModel;
     owner?: string;
     license: CarLicense;
+    reserved?: boolean;
 }
 
 // Bilregister for bygde B-Zero-biler i Norge (sorteres automatisk i visningen).
 // - Racingbiler bruker `startNumber` og `license: 'racing'`.
 // - Rallybiler bruker `regNumber` og `license: 'rally'`.
 // - Kombibiler bruker `startNumber` og/eller `regNumber` og `license: 'kombi'`.
+// - Reserverte startnummer bruker `startNumber`, `license: 'racing'` og `reserved: true` (telles ikke som bygde biler).
 export const cars: CarEntry[] = [
     { startNumber: '3', carModel: 'Citroën C1', owner: 'Alf Peelen', license: 'racing' },
     { startNumber: '4', carModel: 'Citroën C1', owner: 'Gunnar Fadum', license: 'racing' },
@@ -52,6 +54,7 @@ export const cars: CarEntry[] = [
     { startNumber: '77', carModel: 'Citroën C1', owner: 'Henning Kvål', license: 'racing' },
     { startNumber: '81', carModel: 'Citroën C1', owner: 'Andreas Lillerødvatn', license: 'racing' },
     { startNumber: '82', carModel: 'Toyota Aygo', owner: 'Ove Mossinge', license: 'racing' },
+    { startNumber: '86', owner: 'Yngve Kristiansen', license: 'racing', reserved: true },
     { startNumber: '88', carModel: 'Toyota Aygo', owner: 'Kristian Svendsen', license: 'racing' },
     { startNumber: '90', carModel: 'Citroën C1', owner: 'Odd Henriksen', license: 'kombi' },
     { startNumber: '91', carModel: 'Citroën C1', owner: 'Ståle Hovda', license: 'kombi' },
