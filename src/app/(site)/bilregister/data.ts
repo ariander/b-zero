@@ -54,7 +54,7 @@ export const cars: CarEntry[] = [
     { startNumber: '77', carModel: 'Citroën C1', owner: 'Henning Kvål', license: 'racing' },
     { startNumber: '81', carModel: 'Citroën C1', owner: 'Andreas Lillerødvatn', license: 'racing' },
     { startNumber: '82', carModel: 'Toyota Aygo', owner: 'Ove Mossinge', license: 'racing' },
-    { startNumber: '86', owner: 'Yngve Kristiansen', license: 'racing', reserved: true },
+    { startNumber: '86', carModel: 'Toyota Aygo', owner: 'Yngve Kristiansen', license: 'racing', reserved: true },
     { startNumber: '88', carModel: 'Toyota Aygo', owner: 'Kristian Svendsen', license: 'racing' },
     { startNumber: '90', carModel: 'Citroën C1', owner: 'Odd Henriksen', license: 'kombi' },
     { startNumber: '91', carModel: 'Citroën C1', owner: 'Ståle Hovda', license: 'kombi' },
