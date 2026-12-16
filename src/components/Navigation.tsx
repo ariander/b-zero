@@ -33,6 +33,7 @@ export function Navigation() {
         { name: 'Byggeguide', href: '/byggeguide' },
         { name: 'Sjåfører', href: '/sjaforer' },
         { name: 'Reglement', href: '/reglement' },
+        { name: 'Webshop', href: 'https://rpcwebshop.no/', external: true },
         { name: 'Kontakt', href: '/kontakt' },
     ]
 
@@ -58,6 +59,22 @@ export function Navigation() {
             {/* Desktop Menu */}
             <nav className="hidden md:flex gap-6 text-sm tracking-wider items-center">
                 {navLinks.map((link) => {
+                    if (link.external) {
+                        return (
+                            <a
+                                key={link.href}
+                                href={link.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="group relative py-1 transition-colors duration-300 text-neutral-300 hover:text-white"
+                            >
+                                {link.name}
+                                {/* Animated underline */}
+                                <span className="absolute left-0 bottom-0 h-[2px] w-full bg-brand-red transition-opacity ease-in-out opacity-0 duration-300 group-hover:duration-200 group-hover:opacity-100" />
+                            </a>
+                        )
+                    }
+
                     // Sjekk match på vanlig sti, eller om den klikkede stien (pending) matcher
                     const isCurrent = pathname === link.href || (link.href !== '/' && pathname?.startsWith(link.href))
                     const isActive = isCurrent || pendingPath === link.href
@@ -98,6 +115,21 @@ export function Navigation() {
             >
                 <nav className="flex flex-col text-center divide-y divide-white/10 uppercase font-conthrax text-lg">
                     {navLinks.map((link) => {
+                        if (link.external) {
+                            return (
+                                <a
+                                    key={link.href}
+                                    href={link.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={closeMenu}
+                                    className="relative p-6 transition-colors duration-300 overflow-hidden text-neutral-400 hover:text-white hover:bg-white/5"
+                                >
+                                    <span className="relative z-10">{link.name}</span>
+                                </a>
+                            )
+                        }
+
                         const isCurrent = pathname === link.href || (link.href !== '/' && pathname?.startsWith(link.href))
                         const isActive = isCurrent || pendingPath === link.href
 
