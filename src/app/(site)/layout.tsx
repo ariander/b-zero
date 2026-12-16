@@ -117,9 +117,9 @@ export default function SiteLayout({
             </div>
           </div>
 
-          <div className="max-w-6xl mx-auto px-6 mt-16 pt-8 border-t border-neutral-800 flex flex-col md:flex-row justify-between items-center text-xs text-neutral-600 font-medium">
-            <p>© {new Date().getFullYear()} B-Zero Norge. Med forbehold om feil.</p>
-            <Link href="/studio" className="hover:text-neutral-400 transition mt-4 md:mt-0">Sanity Login</Link>
+          <div className="max-w-6xl mx-auto px-6 mt-16 pt-8 border-t border-neutral-800 flex flex-col md:flex-row justify-between items-center text-xs text-neutral-400 font-medium">
+            <p>© {new Date().getFullYear()} B-Zero Norge AS · Org.nr: 938 933 537 · Med forbehold om feil.</p>
+            <Link href="/studio" className="text-neutral-500 hover:text-neutral-300 transition mt-4 md:mt-0">Sanity Login</Link>
           </div>
         </footer>
     </>
