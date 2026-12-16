@@ -1,19 +1,21 @@
 import Link from 'next/link'
 import { ArrowRight, Wrench, RocketLaunch, FileText } from '@phosphor-icons/react/dist/ssr'
 import { HomeHero } from '@/components/HomeHero'
-import { getLatestPosts, getUpcomingRaces, getCurrentYearRaces, getCalendarYear } from '@/sanity/lib/client'
+import { getLatestPosts, getUpcomingRaces, getCurrentYearRaces, getCalendarYear, getDriverTeasers } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import Image from 'next/image'
 import YearTimeline from '@/components/YearTimeline'
 import { MerchBanner } from '@/components/MerchBanner'
+import { DriversBanner } from '@/components/DriversBanner'
 
 export const revalidate = 3600; // Safety-net; ekte oppdateringer skjer via Sanity webhook (on-demand revalidation)
 
 export default async function Home() {
-  const [latestPosts, upcomingRaces, calendarYear] = await Promise.all([
+  const [latestPosts, upcomingRaces, calendarYear, driverTeasers] = await Promise.all([
     getLatestPosts(4),
     getUpcomingRaces(),
     getCalendarYear(),
+    getDriverTeasers(),
   ])
   const currentYearRaces = await getCurrentYearRaces(calendarYear)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -160,6 +162,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <DriversBanner drivers={driverTeasers} />
 
       {/* Partners / Sponsors Section */}
       <section className="py-24 max-w-6xl mx-auto px-6 text-center">

@@ -309,6 +309,20 @@ export async function getDrivers() {
   `, {}, { next: { tags: ['driver'] } });
 }
 
+export async function getDriverTeasers() {
+  return client.fetch(`
+    *[_type == "driver" && defined(slug.current)] | order(startNumber asc) {
+      _id,
+      name,
+      slug,
+      startNumber,
+      carMake,
+      categories,
+      profileImage
+    }
+  `, {}, { next: { tags: ['driver'] } });
+}
+
 export async function getDriverBySlug(slug: string) {
   return client.fetch(`
     *[_type == "driver" && slug.current == $slug][0] {

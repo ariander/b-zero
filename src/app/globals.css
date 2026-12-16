@@ -104,6 +104,16 @@
     }
   }
 
+  @keyframes marquee-scroll {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+
+    100% {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
   --animate-slow-zoom: slow-zoom-in 20s linear forwards;
   --animate-slow-zoom-in: slow-zoom-in 20s linear forwards;
   --animate-slow-zoom-out: slow-zoom-out 20s linear forwards;
@@ -112,6 +122,7 @@
 
   --animate-float: float 8s ease-in-out infinite;
   --animate-progress-bar: progress-bar 20s linear forwards;
+  --animate-marquee: marquee-scroll 60s linear infinite;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -207,7 +218,16 @@ body {
   .animate-slow-pan-left,
   .animate-float,
   .animate-pulse,
-  .animate-ping {
+  .animate-ping,
+  .animate-marquee {
     animation: none !important;
+  }
+
+  .marquee-viewport {
+    overflow-x: auto !important;
+  }
+
+  .marquee-duplicate {
+    display: none !important;
   }
 }
