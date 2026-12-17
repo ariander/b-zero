@@ -37,7 +37,7 @@ export function WebshopPasswordGate() {
   }
 
   return (
-    <div className="min-h-[70vh] bg-neutral-50 flex items-center justify-center px-6 py-16">
+    <div className="min-h-[70vh] bg-neutral-50 text-neutral-900 flex items-center justify-center px-6 py-16">
       <div className="w-full max-w-sm bg-white rounded-3xl border border-neutral-200 p-8 shadow-sm">
         <div className="w-12 h-12 rounded-2xl bg-neutral-950 text-white flex items-center justify-center mb-5">
           <Lock size={22} weight="bold" className="text-brand-red" />
@@ -66,7 +66,7 @@ export function WebshopPasswordGate() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Skriv inn passord..."
-              className="w-full px-4 py-3 text-base sm:text-sm bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:border-neutral-400 focus:bg-white"
+              className="w-full px-4 py-3 text-base sm:text-sm bg-neutral-50 text-neutral-950 placeholder:text-neutral-400 border border-neutral-200 rounded-xl focus:outline-none focus:border-neutral-400 focus:bg-white"
             />
           </div>
 
