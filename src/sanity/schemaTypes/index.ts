@@ -7,7 +7,8 @@ import { trackType } from './trackType'
 import { rentalAdType } from './rentalAdType'
 import { youtubeType } from './youtubeType'
 import { submittedImageType } from './submittedImageType'
+import { productType } from './productType'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-    types: [postType, raceType, driverType, seasonType, trackType, rentalAdType, youtubeType, submittedImageType],
+    types: [postType, raceType, driverType, seasonType, trackType, rentalAdType, youtubeType, submittedImageType, productType],
 }

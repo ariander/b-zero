@@ -53,7 +53,7 @@ function SignedInput({ value, onChange }: { value: string; onChange: (v: string)
 }
 
 function tabBtnClass(active: boolean) {
-    return `flex-1 px-4 py-2.5 font-conthrax text-xs uppercase tracking-wider rounded-md border transition-colors ${
+    return `flex-1 px-4 py-2.5 font-conthrax text-xs uppercase tracking-wider rounded-md border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] ${
         active
             ? 'bg-slate-900 text-white border-slate-900'
             : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200'
@@ -424,7 +424,7 @@ export default function ShimCalculator() {
                         <h2 className={sectionTitleClass}>4 · Nødvendige shims</h2>
                         {tilbake ? (
                             <>
-                                <div className="grid grid-cols-2 gap-6">
+                                <div className="grid grid-cols-2 gap-6 tabular-nums">
                                     <div>
                                         <label className={labelClass}>Toe-differanse per rad (foran − bak)</label>
                                         <div className="font-conthrax text-3xl text-brand-red">{fmt(tilbake.diffOppe)} mm</div>

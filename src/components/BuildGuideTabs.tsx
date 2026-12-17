@@ -33,6 +33,15 @@ export default function BuildGuideTabs() {
         }
     }, []);
 
+    useEffect(() => {
+        if (!zoomedImage) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setZoomedImage(null);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [zoomedImage]);
+
     // Change URL param without scrolling to top so user can share it
     const handleTabChange = (tab: 'racing' | 'rally') => {
         setActiveTab(tab);
@@ -795,12 +804,19 @@ export default function BuildGuideTabs() {
 
             </div >
 
-            {zoomedImage && (
+            <div
+                className={`fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 cursor-zoom-out transition-opacity duration-200 ease-out ${
+                    zoomedImage ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+                }`}
+                onClick={() => setZoomedImage(null)}
+                aria-hidden={!zoomedImage}
+            >
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 cursor-zoom-out"
-                    onClick={() => setZoomedImage(null)}
+                    className={`relative max-w-5xl max-h-[90vh] w-full h-full flex items-center justify-center transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        zoomedImage ? 'scale-100' : 'scale-95'
+                    }`}
                 >
-                    <div className="relative max-w-5xl max-h-[90vh] w-full h-full flex items-center justify-center">
+                    {zoomedImage && (
                         <Image
                             src={zoomedImage}
                             alt="Forstørret bilde"
@@ -808,9 +824,9 @@ export default function BuildGuideTabs() {
                             className="object-contain"
                             sizes="100vw"
                         />
-                    </div>
+                    )}
                 </div>
-            )}
+            </div>
         </>
     );
 }

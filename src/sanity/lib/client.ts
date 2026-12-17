@@ -393,3 +393,59 @@ export async function getRentals() {
     }
   `, {}, { next: { tags: ['rentalAd'] } });
 }
+
+export async function getProducts() {
+  return client.fetch(`
+    *[_type == "product" && isActive != false && !(_id in path("drafts.**"))] | order(productCode asc) {
+      _id,
+      productCode,
+      slug,
+      title,
+      price,
+      discipline,
+      categories,
+      inStock,
+      stockCount,
+      defaultQuantity,
+      salesCount,
+      description,
+      images[] {
+        asset->{
+          _id,
+          url
+        },
+        hotspot,
+        crop,
+        alt
+      }
+    }
+  `, {}, { next: { tags: ['product'] } });
+}
+
+export async function getProductBySlug(slug: string) {
+  return client.fetch(`
+    *[_type == "product" && slug.current == $slug && isActive != false][0] {
+      _id,
+      productCode,
+      slug,
+      title,
+      price,
+      discipline,
+      categories,
+      inStock,
+      stockCount,
+      defaultQuantity,
+      salesCount,
+      description,
+      images[] {
+        asset->{
+          _id,
+          url
+        },
+        hotspot,
+        crop,
+        alt
+      }
+    }
+  `, { slug }, { next: { tags: ['product'] } });
+}

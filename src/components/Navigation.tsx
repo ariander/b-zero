@@ -46,11 +46,9 @@ export function Navigation() {
         e.preventDefault()
         setPendingPath(href)
 
-        // Vent litt før selve siden endres for at animasjonen skal rekke å spille (200ms)
-        setTimeout(() => {
-            router.push(href)
-            closeMenu()
-        }, 0)
+        // Naviger og lukk meny
+        router.push(href)
+        closeMenu()
     }
 
     return (
@@ -100,16 +98,17 @@ export function Navigation() {
 
             {/* Mobile Menu Button */}
             <button
-                className="md:hidden text-white hover:text-brand-red transition p-2"
+                className="md:hidden text-white hover:text-brand-red active:scale-95 transition-[color,transform] duration-150 p-2"
                 onClick={toggleMenu}
                 aria-label="Toggle menu"
+                aria-expanded={isOpen}
             >
                 {isOpen ? <X size={28} /> : <List size={28} />}
             </button>
 
             {/* Mobile Menu Overlay */}
             <div
-                className={`absolute top-full left-0 right-0 bg-black/80 backdrop-blur-md border-b-10 border-brand-red mt-[0px] shadow-2xl md:hidden transition-all duration-300 ease-in-out origin-top ${isOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-4 pointer-events-none'
+                className={`absolute top-full left-0 right-0 bg-black/80 backdrop-blur-md border-b-10 border-brand-red mt-[0px] shadow-2xl md:hidden transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] origin-top ${isOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-3 pointer-events-none'
                     }`}
             >
                 <nav className="flex flex-col text-center divide-y divide-white/10 uppercase font-conthrax text-lg">

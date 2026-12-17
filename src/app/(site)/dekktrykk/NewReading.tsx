@@ -190,7 +190,7 @@ export default function NewReading({
               key={wheel}
               type="button"
               onClick={() => activate(wheel)}
-              className={`absolute w-24 h-24 rounded-full flex flex-col items-center justify-center font-bold border-4 transition-colors ${WHEEL_POSITION[wheel]} ${
+              className={`absolute w-24 h-24 rounded-full flex flex-col items-center justify-center font-bold border-4 transition-[background-color,border-color,transform] duration-150 active:scale-[0.96] tabular-nums ${WHEEL_POSITION[wheel]} ${
                 isActive
                   ? 'bg-white border-blue-500 text-black'
                   : filled
@@ -221,8 +221,8 @@ export default function NewReading({
             type="button"
             disabled={!readyToSave}
             onClick={onSubmit}
-            className={`w-full h-14 rounded-xl font-conthrax uppercase tracking-wider text-lg transition-colors ${
-              readyToSave ? 'bg-green-500 text-black active:bg-green-400' : 'bg-neutral-800 text-neutral-500'
+            className={`w-full h-14 rounded-xl font-conthrax uppercase tracking-wider text-lg transition-[background-color,transform] duration-150 ${
+              readyToSave ? 'bg-green-500 text-black active:bg-green-400 active:scale-[0.98]' : 'bg-neutral-800 text-neutral-500'
             }`}
           >
             Lagre måling

@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local webshop export (contains secret purchase prices & raw images)
+/webshop-export/

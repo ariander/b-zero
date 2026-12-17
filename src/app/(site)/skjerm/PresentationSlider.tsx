@@ -374,7 +374,7 @@ export default function PresentationSlider({ drivers }: { drivers: Driver[] }) {
                             <div className="absolute bottom-0 left-0 right-0 h-2 bg-neutral-900 z-30">
                                 {isActive && (
                                     <div
-                                        className={`h-full bg-brand-red animate-progress-bar ${!isTabVisible ? "[animation-play-state:paused]" : ""}`}
+                                        className={`h-full w-full origin-left bg-brand-red animate-progress-bar ${!isTabVisible ? "[animation-play-state:paused]" : ""}`}
                                         style={{ animationDuration: `${driverDuration}s` }}
                                     />
                                 )}

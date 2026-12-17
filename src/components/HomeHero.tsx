@@ -54,7 +54,7 @@ const RaceCard = ({ race, label, badgeClass }: { race: UpcomingRace | null, labe
         return (
             <Link
                 href="/sesonger"
-                className="bg-black/60 backdrop-blur-sm border border-white/20 hover:border-white/40 p-5 rounded-2xl text-left transition duration-300 group flex-1 flex flex-col justify-between"
+                className="bg-black/60 backdrop-blur-sm border border-white/20 hover:border-white/40 active:scale-[0.98] p-5 rounded-2xl text-left transition-[border-color,transform] duration-200 group flex-1 flex flex-col justify-between"
             >
                 <div className="flex justify-between items-center mb-3 gap-2">
                     <span className={`text-[10px] font-conthrax uppercase tracking-wider px-3 py-1 rounded-full shrink-0 ${badgeClass}`}>
@@ -105,12 +105,12 @@ const RaceCard = ({ race, label, badgeClass }: { race: UpcomingRace | null, labe
     }
 
     return (
-        <Link href={`/sesonger/${race.slug.current}`} className={`bg-black/60 backdrop-blur-sm border p-5 rounded-2xl text-left hover:bg-black/60 transition duration-300 group flex-1 ${isOngoing ? 'border-emerald-500/50 hover:border-emerald-500' : 'border-white/20 hover:border-brand-red'}`}>
+        <Link href={`/sesonger/${race.slug.current}`} className={`bg-black/60 backdrop-blur-sm border p-5 rounded-2xl text-left hover:bg-black/60 active:scale-[0.98] transition-[border-color,transform] duration-200 group flex-1 ${isOngoing ? 'border-emerald-500/50 hover:border-emerald-500' : 'border-white/20 hover:border-brand-red'}`}>
             <div className="flex justify-between items-start mb-3 gap-2">
                 <span className={`text-[10px] font-conthrax uppercase tracking-wider px-3 py-1 rounded-full shrink-0 ${isOngoing ? 'bg-emerald-500 text-white animate-pulse' : badgeClass}`}>
                     {isOngoing ? 'Løp pågår' : `Neste ${label}`}
                 </span>
-                <span className={`font-conthrax font-black drop-shadow-md flex items-center gap-2 ${isOngoing ? 'text-lg text-emerald-400 animate-pulse' : isDateTbd ? 'text-xs md:text-sm text-amber-400 pt-0.5' : 'text-lg text-brand-red'}`}>
+                <span className={`font-conthrax font-black drop-shadow-md flex items-center gap-2 tabular-nums ${isOngoing ? 'text-lg text-emerald-400 animate-pulse' : isDateTbd ? 'text-xs md:text-sm text-amber-400 pt-0.5' : 'text-lg text-brand-red'}`}>
                     {isOngoing && <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>}
                     {countdownText}
                 </span>

@@ -15,7 +15,7 @@ export default function Keypad({ onDigit, onBackspace }: { onDigit: (d: string) 
               key={i}
               type="button"
               onClick={onBackspace}
-              className="h-12 rounded-xl bg-neutral-800 active:bg-neutral-700 text-white flex items-center justify-center text-2xl"
+              className="h-12 rounded-xl bg-neutral-800 active:bg-neutral-700 active:scale-[0.96] transition-[background-color,transform] duration-75 select-none text-white flex items-center justify-center text-2xl"
               aria-label="Slett siffer"
             >
               <Backspace size={22} weight="bold" />
@@ -27,7 +27,7 @@ export default function Keypad({ onDigit, onBackspace }: { onDigit: (d: string) 
             key={i}
             type="button"
             onClick={() => onDigit(key)}
-            className="h-12 rounded-xl bg-neutral-800 active:bg-neutral-700 text-white text-2xl font-bold"
+            className="h-12 rounded-xl bg-neutral-800 active:bg-neutral-700 active:scale-[0.96] transition-[background-color,transform] duration-75 select-none text-white text-2xl font-bold tabular-nums"
           >
             {key}
           </button>
