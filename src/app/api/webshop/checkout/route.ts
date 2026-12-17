@@ -1,7 +1,7 @@
 import crypto from 'crypto'
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
-import { formatNok, getPartPrefix, type Product } from '@/lib/webshop'
+import { formatNok, getPartPrefix, POSTEN_SHIPPING_NOK, type Product } from '@/lib/webshop'
 import { isWebshopUnlocked } from '@/lib/webshop-auth'
 import { getProducts } from '@/sanity/lib/client'
 
@@ -27,7 +27,7 @@ type ShippingMethod = 'pickup' | 'posten'
 
 const SHIPPING_OPTIONS: Record<ShippingMethod, { label: string; price: number }> = {
   pickup: { label: 'Henting på løp / hos B-Zero', price: 0 },
-  posten: { label: 'Pakke med sporing (Posten/Bring)', price: 149 },
+  posten: { label: 'Pakke med sporing (Posten/Bring)', price: POSTEN_SHIPPING_NOK },
 }
 
 function escapeHtml(str: string): string {

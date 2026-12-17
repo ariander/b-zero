@@ -63,6 +63,8 @@ export function getDisciplineLabel(discipline: Product['discipline']): string {
   return 'Racing og rally'
 }
 
+export const POSTEN_SHIPPING_NOK = 250
+
 export function formatNok(amount: number): string {
   return new Intl.NumberFormat('nb-NO', {
     style: 'currency',

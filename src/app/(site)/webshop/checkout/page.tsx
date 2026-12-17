@@ -13,7 +13,7 @@ import {
   WarningCircle,
 } from '@phosphor-icons/react'
 import { useWebshopCart, type CartItem } from '@/components/WebshopCartProvider'
-import { formatNok } from '@/lib/webshop'
+import { formatNok, POSTEN_SHIPPING_NOK } from '@/lib/webshop'
 
 type ShippingMethod = 'pickup' | 'posten'
 
@@ -45,7 +45,7 @@ export default function WebshopCheckoutPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [orderResult, setOrderResult] = useState<OrderResult | null>(null)
 
-  const shippingCost = shippingMethod === 'posten' ? 149 : 0
+  const shippingCost = shippingMethod === 'posten' ? POSTEN_SHIPPING_NOK : 0
   const total = subtotal + shippingCost
   const mvaAmount = Math.round(total - total / 1.25)
 
@@ -356,7 +356,7 @@ export default function WebshopCheckoutPage() {
                     <div className="flex-1">
                       <div className="flex justify-between items-center gap-2">
                         <span className="font-semibold text-sm">Posten / Bring</span>
-                        <span className="text-sm font-bold tabular-nums">{formatNok(149)}</span>
+                        <span className="text-sm font-bold tabular-nums">{formatNok(POSTEN_SHIPPING_NOK)}</span>
                       </div>
                       <p className="text-xs text-neutral-500 mt-0.5">Pakke med sporing</p>
                     </div>
