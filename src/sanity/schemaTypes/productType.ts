@@ -2,7 +2,7 @@ import { defineField, defineType } from 'sanity'
 
 export const productType = defineType({
     name: 'product',
-    title: 'Produkt (Webshop)',
+    title: 'Webshop',
     type: 'document',
     fields: [
         defineField({
@@ -90,7 +90,7 @@ export const productType = defineType({
             name: 'defaultQuantity',
             title: 'Standardantall ved kjøp',
             type: 'number',
-            description: 'Antall som legges i handlekurven som standard (f.eks. 3 for tennplugger eller 2 for par-deler). Standard er 1.',
+            description: 'Hvis feltet står tomt, er standardantallet 1. Fyll inn f.eks. 3 for tennplugger eller 2 for par-deler.',
             initialValue: 1,
             validation: (rule) => rule.min(1).integer(),
         }),
@@ -125,7 +125,7 @@ export const productType = defineType({
             title: 'Beskrivelse',
             type: 'text',
             description: 'Støtter kulelister (- Punkt) og **fet tekst**.',
-            rows: 5,
+            rows: 10,
         }),
         defineField({
             name: 'isActive',
@@ -134,12 +134,29 @@ export const productType = defineType({
             initialValue: true,
         }),
     ],
+    orderings: [
+        {
+            title: 'Produktkode (BZ-1001...)',
+            name: 'productCodeAsc',
+            by: [{ field: 'productCode', direction: 'asc' }],
+        },
+        {
+            title: 'Navn (A–Å)',
+            name: 'titleAsc',
+            by: [{ field: 'title', direction: 'asc' }],
+        },
+        {
+            title: 'Pris (Lav til høy)',
+            name: 'priceAsc',
+            by: [{ field: 'price', direction: 'asc' }],
+        },
+    ],
     preview: {
         select: {
             title: 'title',
             code: 'productCode',
             price: 'price',
-            media: 'images.0',
+            media: 'images.0.asset',
         },
         prepare({ title, code, price, media }) {
             return {
