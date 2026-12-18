@@ -121,7 +121,7 @@ export default function WebshopCheckoutPage() {
             <div className="mt-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3 text-sm text-emerald-950">
               <EnvelopeSimple size={22} weight="fill" className="text-emerald-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold">Kvittering sendt via Resend</p>
+                <p className="font-bold">Kvittering sendt</p>
                 <p className="text-emerald-800 mt-0.5">
                   Ordrebekreftelse er sendt til <strong>{orderResult.email}</strong> fra{' '}
                   <span className="font-mono">webshop@bzero.no</span>.
