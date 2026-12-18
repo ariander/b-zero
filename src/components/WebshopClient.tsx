@@ -511,7 +511,7 @@ export function WebshopClient({ products }: WebshopClientProps) {
                             {section.items.length}
                           </span>
                         </div>
-                        <div className="w-14 h-1 bg-brand-red rounded-full mt-2.5" />
+                        <div className="w-full h-1 bg-brand-red rounded-full mt-2.5" />
                       </div>
 
                       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
