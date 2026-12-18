@@ -81,7 +81,7 @@ function DisciplineSegmentedControl({
     const syncPill = (instant: boolean) => {
       const btn = tabRefs.current[value]
       const pill = pillRef.current
-      if (!btn || !pill || btn.offsetWidth === 0) return
+      if (!btn || !pill || btn.offsetWidth === 0) return false
 
       if (instant) {
         pill.style.transition = 'none'
@@ -93,14 +93,21 @@ function DisciplineSegmentedControl({
         void pill.offsetWidth
         pill.style.transition = ''
       }
+      return true
     }
 
-    syncPill(!pillInitialized.current)
-    pillInitialized.current = true
+    const didSync = syncPill(!pillInitialized.current)
+    if (didSync) {
+      pillInitialized.current = true
+    }
 
     const container = containerRef.current
     if (!container || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => syncPill(true))
+    const ro = new ResizeObserver(() => {
+      if (syncPill(!pillInitialized.current)) {
+        pillInitialized.current = true
+      }
+    })
     ro.observe(container)
     return () => ro.disconnect()
   }, [value])
@@ -113,7 +120,7 @@ function DisciplineSegmentedControl({
       <span
         ref={pillRef}
         aria-hidden="true"
-        className="absolute top-1 bottom-1 left-0 rounded-lg bg-neutral-950 opacity-0 transition-[transform,width] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
+        className="absolute top-1 bottom-1 left-0 rounded-lg bg-neutral-950 opacity-0 transition-[transform,width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
       />
       {DISCIPLINE_OPTIONS.map((opt) => (
         <button
@@ -297,16 +304,20 @@ export function WebshopClient({ products }: WebshopClientProps) {
         <DisciplineSegmentedControl value={discipline} onChange={setDiscipline} />
       </div>
 
-      {hasActiveFilters && (
         <button
           type="button"
           onClick={clearAllFilters}
-          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 active:scale-[0.98] text-xs font-semibold text-neutral-800 transition-[background-color,transform] duration-150"
+          aria-hidden={!hasActiveFilters}
+          tabIndex={hasActiveFilters ? 0 : -1}
+          className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 active:scale-[0.98] text-xs font-semibold text-neutral-800 transition-[opacity,transform,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            hasActiveFilters
+              ? 'opacity-100 scale-100 pointer-events-auto'
+              : 'opacity-0 scale-95 pointer-events-none'
+          }`}
         >
           <ArrowCounterClockwise size={15} weight="bold" />
           Nullstill filtre
         </button>
-      )}
     </div>
   )
 
@@ -351,7 +362,7 @@ export function WebshopClient({ products }: WebshopClientProps) {
               <Basket size={18} weight="bold" />
               <span className="hidden sm:inline">Handlekurv</span>
               {totalItems > 0 && (
-                <span className="bg-brand-red text-white text-xs font-bold px-2 py-0.5 rounded-full border border-white/20">
+                <span className="bg-brand-red text-white text-xs font-bold px-2 py-0.5 rounded-full border border-white/20 animate-ui-pop-in">
                   {totalItems}
                 </span>
               )}
@@ -419,16 +430,20 @@ export function WebshopClient({ products }: WebshopClientProps) {
                 <SlidersHorizontal size={16} weight="bold" />
                 Filter
               </button>
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={clearAllFilters}
-                  className="inline-flex items-center gap-1.5 border border-neutral-300 bg-white hover:bg-neutral-100 text-neutral-700 text-xs font-semibold px-3 py-2 rounded-full transition-colors"
-                >
-                  <ArrowCounterClockwise size={14} weight="bold" />
-                  Nullstill
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                aria-hidden={!hasActiveFilters}
+                tabIndex={hasActiveFilters ? 0 : -1}
+                className={`inline-flex items-center gap-1.5 border border-neutral-300 bg-white hover:bg-neutral-100 active:scale-[0.97] text-neutral-700 text-xs font-semibold px-3 py-2 rounded-full transition-[opacity,transform,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  hasActiveFilters
+                    ? 'opacity-100 scale-100 pointer-events-auto'
+                    : 'opacity-0 scale-95 pointer-events-none'
+                }`}
+              >
+                <ArrowCounterClockwise size={14} weight="bold" />
+                Nullstill
+              </button>
             </div>
 
             {/* Desktop Inline Filters */}
@@ -437,16 +452,20 @@ export function WebshopClient({ products }: WebshopClientProps) {
                 <DisciplineSegmentedControl value={discipline} onChange={setDiscipline} />
               </div>
 
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={clearAllFilters}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 active:scale-[0.98] text-xs font-semibold text-neutral-800 transition-[background-color,transform] duration-150"
-                >
-                  <ArrowCounterClockwise size={14} weight="bold" />
-                  Nullstill filtre
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                aria-hidden={!hasActiveFilters}
+                tabIndex={hasActiveFilters ? 0 : -1}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 active:scale-[0.98] text-xs font-semibold text-neutral-800 transition-[opacity,transform,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  hasActiveFilters
+                    ? 'opacity-100 scale-100 pointer-events-auto'
+                    : 'opacity-0 scale-95 pointer-events-none'
+                }`}
+              >
+                <ArrowCounterClockwise size={14} weight="bold" />
+                Nullstill filtre
+              </button>
             </div>
 
             {/* Sort + Desktop Count */}
@@ -490,14 +509,14 @@ export function WebshopClient({ products }: WebshopClientProps) {
                 </button>
               </div>
             ) : (
-              <div className="space-y-14 md:space-y-16">
+              <div className="space-y-16 md:space-y-20">
                 {categorySections.map((section, sectionIdx) => {
                   const Icon = CATEGORY_ICONS[section.value] ?? Wrench
                   return (
                     <section
                       key={section.value}
                       id={`kat-${section.value}`}
-                      className={`scroll-mt-56 sm:scroll-mt-44 md:scroll-mt-40 ${sectionIdx > 0 ? 'pt-10 border-t border-neutral-200' : ''}`}
+                      className="scroll-mt-56 sm:scroll-mt-44 md:scroll-mt-40"
                     >
                       <div className="mb-6">
                         <div className="flex items-center gap-3">
