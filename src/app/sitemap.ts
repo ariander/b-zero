@@ -1,10 +1,11 @@
 import { MetadataRoute } from 'next'
 import { client } from '@/sanity/lib/client'
+import { WEBSHOP_PASSWORD_PROTECTED } from '@/lib/webshop-config'
 
 export const revalidate = 3600
 
 async function getSitemapData() {
-  const [posts, races, drivers] = await Promise.all([
+  const [posts, races, drivers, products] = await Promise.all([
     client.fetch<{ slug: string; publishedAt: string }[]>(`
       *[_type == "post"] { "slug": slug.current, publishedAt }
     `),
@@ -14,13 +15,18 @@ async function getSitemapData() {
     client.fetch<{ slug: string }[]>(`
       *[_type == "driver"] { "slug": slug.current }
     `),
+    WEBSHOP_PASSWORD_PROTECTED
+      ? Promise.resolve([] as { slug: string }[])
+      : client.fetch<{ slug: string }[]>(`
+          *[_type == "product" && isActive != false && defined(slug.current)] { "slug": slug.current }
+        `),
   ])
-  return { posts, races, drivers }
+  return { posts, races, drivers, products }
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = 'https://www.bzero.no'
-  const { posts, races, drivers } = await getSitemapData()
+  const { posts, races, drivers, products } = await getSitemapData()
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: base, lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
@@ -57,5 +63,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }))
 
-  return [...staticPages, ...postPages, ...racePages, ...driverPages]
+  const webshopPages: MetadataRoute.Sitemap = WEBSHOP_PASSWORD_PROTECTED
+    ? []
+    : [
+        { url: `${base}/webshop`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
+        ...products.map((product) => ({
+          url: `${base}/webshop/${product.slug}`,
+          lastModified: new Date(),
+          changeFrequency: 'weekly' as const,
+          priority: 0.6,
+        })),
+      ]
+
+  return [...staticPages, ...postPages, ...racePages, ...driverPages, ...webshopPages]
 }

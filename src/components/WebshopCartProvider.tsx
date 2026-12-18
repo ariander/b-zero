@@ -1,10 +1,9 @@
 'use client'
 
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Basket, X, Plus, Minus, Trash, ArrowRight } from '@phosphor-icons/react'
-import { Toaster } from 'sonner'
 import { formatNok, type Product } from '@/lib/webshop'
 import { RollingNumber } from './RollingNumber'
 import { optimizeSanityUrl } from '@/sanity/lib/image'
@@ -64,7 +63,7 @@ export function WebshopCartProvider({ children }: { children: React.ReactNode })
     }
   }, [items, hydrated])
 
-  const addItem = (product: Product, quantity = 1) => {
+  const addItem = useCallback((product: Product, quantity = 1) => {
     const firstImg = product.images?.[0]
     const imageUrl = firstImg?.asset?.url
       ? optimizeSanityUrl(firstImg.asset.url, 240, 75)
@@ -98,7 +97,7 @@ export function WebshopCartProvider({ children }: { children: React.ReactNode })
     highlightTimerRef.current = window.setTimeout(() => {
       setHighlightedProductId(null)
     }, 2200)
-  }
+  }, [])
 
   useEffect(() => {
     return () => {
@@ -114,7 +113,7 @@ export function WebshopCartProvider({ children }: { children: React.ReactNode })
     }
   }, [isOpen, highlightedProductId])
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = useCallback((productId: string, quantity: number) => {
     if (quantity <= 0) {
       setItems((prev) => prev.filter((i) => i.productId !== productId))
       return
@@ -122,16 +121,19 @@ export function WebshopCartProvider({ children }: { children: React.ReactNode })
     setItems((prev) =>
       prev.map((i) => (i.productId === productId ? { ...i, quantity } : i))
     )
-  }
+  }, [])
 
-  const removeItem = (productId: string) => {
+  const removeItem = useCallback((productId: string) => {
     setItems((prev) => prev.filter((i) => i.productId !== productId))
-  }
+  }, [])
 
-  const clearCart = () => setItems([])
+  const clearCart = useCallback(() => setItems([]), [])
 
-  const totalItems = items.reduce((sum, i) => sum + i.quantity, 0)
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0)
+  const openCart = useCallback(() => setIsOpen(true), [])
+  const closeCart = useCallback(() => setIsOpen(false), [])
+
+  const totalItems = useMemo(() => items.reduce((sum, i) => sum + i.quantity, 0), [items])
+  const subtotal = useMemo(() => items.reduce((sum, i) => sum + i.price * i.quantity, 0), [items])
   const mvaAmount = Math.round(subtotal * 0.2)
 
   useEffect(() => {
@@ -143,23 +145,25 @@ export function WebshopCartProvider({ children }: { children: React.ReactNode })
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [isOpen])
 
+  const contextValue = useMemo<CartContextValue>(
+    () => ({
+      items,
+      totalItems,
+      subtotal,
+      isOpen,
+      openCart,
+      closeCart,
+      addItem,
+      updateQuantity,
+      removeItem,
+      clearCart,
+    }),
+    [items, totalItems, subtotal, isOpen, openCart, closeCart, addItem, updateQuantity, removeItem, clearCart]
+  )
+
   return (
-    <CartContext.Provider
-      value={{
-        items,
-        totalItems,
-        subtotal,
-        isOpen,
-        openCart: () => setIsOpen(true),
-        closeCart: () => setIsOpen(false),
-        addItem,
-        updateQuantity,
-        removeItem,
-        clearCart,
-      }}
-    >
+    <CartContext.Provider value={contextValue}>
       {children}
-      <Toaster position="top-center" richColors closeButton />
 
       {/* Slide-over Cart Drawer */}
       <div
@@ -216,10 +220,10 @@ export function WebshopCartProvider({ children }: { children: React.ReactNode })
                     <li
                       key={item.productId}
                       ref={isHighlighted ? highlightedItemRef : undefined}
-                      className={`py-4 flex gap-4 rounded-xl transition-all duration-500 ${
+                      className={`py-4 px-3 -mx-3 flex gap-4 rounded-xl ring-2 transition-[background-color,box-shadow] duration-500 ${
                         isHighlighted
-                          ? 'bg-brand-red/6 ring-2 ring-brand-red/40 px-3 -mx-3'
-                          : ''
+                          ? 'bg-brand-red/6 ring-brand-red/40'
+                          : 'bg-transparent ring-transparent'
                       }`}
                     >
                       <div className="relative w-20 h-20 rounded-xl bg-neutral-100 border border-neutral-200 shrink-0 overflow-hidden flex items-center justify-center">
@@ -239,16 +243,9 @@ export function WebshopCartProvider({ children }: { children: React.ReactNode })
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-mono text-neutral-400 uppercase">
-                            {item.productCode}
-                          </span>
-                          {isHighlighted && (
-                            <span className="text-[10px] font-bold uppercase tracking-wider bg-brand-red text-white px-2 py-0.5 rounded-full">
-                              Lagt til
-                            </span>
-                          )}
-                        </div>
+                        <span className="text-[11px] font-mono text-neutral-400 uppercase">
+                          {item.productCode}
+                        </span>
                         <Link
                           href={`/webshop/${item.slug}`}
                           onClick={() => setIsOpen(false)}
@@ -311,14 +308,23 @@ export function WebshopCartProvider({ children }: { children: React.ReactNode })
                   </div>
                 </div>
 
-                <Link
-                  href="/webshop/checkout"
-                  onClick={() => setIsOpen(false)}
-                  className="w-full flex items-center justify-center gap-2 bg-[#FF5B24] hover:bg-[#e64d19] active:scale-[0.98] text-white font-bold py-3.5 px-6 rounded-xl transition-[background-color,transform] duration-150"
-                >
-                  Gå til kasse (Test)
-                  <ArrowRight size={16} weight="bold" />
-                </Link>
+                <div className="space-y-2.5">
+                  <Link
+                    href="/webshop/checkout"
+                    onClick={() => setIsOpen(false)}
+                    className="w-full flex items-center justify-center gap-2 bg-[#FF5B24] hover:bg-[#e64d19] active:scale-[0.98] text-white font-bold py-3.5 px-6 rounded-xl transition-[background-color,transform] duration-150"
+                  >
+                    Gå til kasse (Test)
+                    <ArrowRight size={16} weight="bold" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(false)}
+                    className="w-full flex items-center justify-center py-3 px-6 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 active:scale-[0.98] text-neutral-800 font-semibold text-sm transition-[background-color,transform] duration-150"
+                  >
+                    Fortsett å handle
+                  </button>
+                </div>
                 <p className="text-[11px] text-neutral-500 text-center">
                   Testmodus — simulerer Vipps Checkout og sender kvittering via Resend.
                 </p>

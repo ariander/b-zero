@@ -1,11 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import remarkBreaks from 'remark-breaks'
 import {
   ArrowLeft,
   Basket,
@@ -28,7 +25,13 @@ import { optimizeSanityUrl } from '@/sanity/lib/image'
 import { useWebshopCart } from './WebshopCartProvider'
 import { RollingNumber } from './RollingNumber'
 
-export function WebshopProductDetail({ product }: { product: Product }) {
+export function WebshopProductDetail({
+  product,
+  descriptionContent,
+}: {
+  product: Product
+  descriptionContent?: ReactNode
+}) {
   const { totalItems, openCart, addItem } = useWebshopCart()
   const [selectedImageIdx, setSelectedImageIdx] = useState(0)
   const [quantity, setQuantity] = useState(Math.max(1, product.defaultQuantity ?? 1))
@@ -170,11 +173,9 @@ export function WebshopProductDetail({ product }: { product: Product }) {
               </p>
             </div>
 
-            {product.description && (
+            {descriptionContent && (
               <div className="text-neutral-700 text-sm md:text-base leading-relaxed [&_p]:mb-3 last:[&_p]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-3 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-3 [&_ol]:space-y-1.5 [&_li::marker]:text-brand-red [&_strong]:font-semibold [&_strong]:text-neutral-950 [&_a]:text-brand-red [&_a]:underline">
-                <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
-                  {product.description}
-                </ReactMarkdown>
+                {descriptionContent}
               </div>
             )}
 

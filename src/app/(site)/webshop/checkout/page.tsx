@@ -147,7 +147,7 @@ export default function WebshopCheckoutPage() {
             <ul className="divide-y divide-neutral-100">
               {orderResult.items.map((item) => (
                 <li key={item.productId} className="py-2.5 flex justify-between text-sm gap-4">
-                  <span className="text-neutral-800">
+                  <span className="text-neutral-800 min-w-0 break-words">
                     <span className="font-mono text-xs text-neutral-400 mr-2">{item.productCode}</span>
                     {item.title} × {item.quantity}
                   </span>
@@ -224,7 +224,7 @@ export default function WebshopCheckoutPage() {
         ) : (
           <div className="grid lg:grid-cols-12 gap-8 items-start">
             {/* Left: Simulated Vipps Checkout Form */}
-            <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-6">
+            <form onSubmit={handleSubmit} className="lg:col-span-7 min-w-0 space-y-6">
               <div className="bg-white rounded-3xl border border-neutral-200 p-6 md:p-8 shadow-xs space-y-5">
                 <div className="flex items-center justify-between gap-4 pb-4 border-b border-neutral-100">
                   <div>
@@ -247,6 +247,8 @@ export default function WebshopCheckoutPage() {
                     </label>
                     <input
                       type="text"
+                      name="name"
+                      autoComplete="name"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -261,6 +263,8 @@ export default function WebshopCheckoutPage() {
                     </label>
                     <input
                       type="email"
+                      name="email"
+                      autoComplete="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -275,6 +279,8 @@ export default function WebshopCheckoutPage() {
                     </label>
                     <input
                       type="tel"
+                      name="phone"
+                      autoComplete="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="900 00 000"
@@ -288,6 +294,8 @@ export default function WebshopCheckoutPage() {
                     </label>
                     <input
                       type="text"
+                      name="address"
+                      autoComplete="street-address"
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       placeholder="Gateadresse 1"
@@ -301,6 +309,9 @@ export default function WebshopCheckoutPage() {
                     </label>
                     <input
                       type="text"
+                      name="postalCode"
+                      autoComplete="postal-code"
+                      inputMode="numeric"
                       value={postalCode}
                       onChange={(e) => setPostalCode(e.target.value)}
                       placeholder="0150"
@@ -314,6 +325,8 @@ export default function WebshopCheckoutPage() {
                     </label>
                     <input
                       type="text"
+                      name="city"
+                      autoComplete="address-level2"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
                       placeholder="Oslo"
@@ -401,14 +414,14 @@ export default function WebshopCheckoutPage() {
             </form>
 
             {/* Right: Order Summary */}
-            <aside className="lg:col-span-5 bg-white rounded-3xl border border-neutral-200 p-6 md:p-8 shadow-xs lg:sticky lg:top-24">
+            <aside className="lg:col-span-5 min-w-0 bg-white rounded-3xl border border-neutral-200 p-5 sm:p-6 md:p-8 shadow-xs lg:sticky lg:top-24">
               <h2 className="font-conthrax text-sm uppercase tracking-wider text-neutral-900 pb-4 border-b border-neutral-100">
                 Din ordre
               </h2>
 
               <ul className="divide-y divide-neutral-100 my-2">
                 {items.map((item) => (
-                  <li key={item.productId} className="py-3.5 flex items-center gap-3">
+                  <li key={item.productId} className="py-3.5 flex items-center gap-3 min-w-0">
                     <div className="relative w-14 h-14 rounded-xl bg-neutral-100 border border-neutral-200 shrink-0 overflow-hidden flex items-center justify-center">
                       {item.imageUrl ? (
                         <Image
@@ -425,7 +438,7 @@ export default function WebshopCheckoutPage() {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-neutral-900 truncate">
+                      <p className="text-sm font-semibold text-neutral-900 break-words leading-snug">
                         {item.title}
                       </p>
                       <p className="text-xs text-neutral-500 tabular-nums">

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "next-sanity";
 import { apiVersion, dataset, projectId, useCdn } from "../env";
 
@@ -405,24 +406,34 @@ export async function getProducts() {
       discipline,
       categories,
       inStock,
-      stockCount,
       defaultQuantity,
       salesCount,
       description,
-      images[] {
+      "images": images[0..0] {
         asset->{
           _id,
           url
         },
-        hotspot,
-        crop,
         alt
       }
     }
   `, {}, { next: { tags: ['product'] } });
 }
 
-export async function getProductBySlug(slug: string) {
+export async function getProductsByIds(ids: string[]) {
+  if (ids.length === 0) return [];
+  return client.fetch(`
+    *[_type == "product" && _id in $ids && isActive != false && !(_id in path("drafts.**"))] {
+      _id,
+      productCode,
+      title,
+      price,
+      inStock
+    }
+  `, { ids }, { next: { tags: ['product'] } });
+}
+
+export const getProductBySlug = cache(async (slug: string) => {
   return client.fetch(`
     *[_type == "product" && slug.current == $slug && isActive != false][0] {
       _id,
@@ -448,4 +459,4 @@ export async function getProductBySlug(slug: string) {
       }
     }
   `, { slug }, { next: { tags: ['product'] } });
-}
+});

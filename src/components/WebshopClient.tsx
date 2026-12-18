@@ -1,8 +1,9 @@
 'use client'
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { usePathname } from 'next/navigation'
 import {
   MagnifyingGlass,
   Basket,
@@ -10,6 +11,15 @@ import {
   X,
   Plus,
   Check,
+  ArrowCounterClockwise,
+  Tire,
+  Wrench,
+  FlagCheckered,
+  Mountains,
+  Recycle,
+  Cpu,
+  Car,
+  Engine,
 } from '@phosphor-icons/react'
 import {
   CATEGORY_OPTIONS,
@@ -17,6 +27,7 @@ import {
   getPartPrefix,
   type Product,
 } from '@/lib/webshop'
+import { WEBSHOP_PASSWORD_PROTECTED } from '@/lib/webshop-config'
 import { optimizeSanityUrl } from '@/sanity/lib/image'
 import { useWebshopCart } from './WebshopCartProvider'
 
@@ -37,6 +48,17 @@ const DISCIPLINE_SUBTITLES: Record<DisciplineFilter, string> = {
   all: 'Viser deler relevant uansett gren.',
   racing: 'Viser deler relevant for Racing og asfalt.',
   rally: 'Viser deler for Rally.',
+}
+
+const CATEGORY_ICONS: Record<string, React.ComponentType<{ size?: number; weight?: 'regular' | 'bold' | 'fill'; className?: string }>> = {
+  dekk: Tire,
+  'motor-drivverk': Engine,
+  'understell-bremser': Wrench,
+  'racing-kit': FlagCheckered,
+  'rally-kit': Mountains,
+  'brukte-deler': Recycle,
+  'ecu-map': Cpu,
+  biler: Car,
 }
 
 function DisciplineSegmentedControl({
@@ -115,26 +137,98 @@ function DisciplineSegmentedControl({
   )
 }
 
+const FILTER_STORAGE_KEY = 'bzero-webshop-filters-v1'
+
 export function WebshopClient({ products }: WebshopClientProps) {
+  const pathname = usePathname()
   const { totalItems, openCart, addItem } = useWebshopCart()
   const [discipline, setDiscipline] = useState<DisciplineFilter>('all')
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
-  const [onlyInStock, setOnlyInStock] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [sortBy, setSortBy] = useState<SortOption>('code-asc')
+  const [filtersRestored, setFiltersRestored] = useState(false)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  const [mobileDrawerMounted, setMobileDrawerMounted] = useState(false)
   const [justAddedId, setJustAddedId] = useState<string | null>(null)
 
-  const toggleCategory = (val: string) => {
-    setSelectedCategories((prev) =>
-      prev.includes(val) ? prev.filter((c) => c !== val) : [...prev, val]
-    )
-  }
+  // Restore filters from URL params (priority) or sessionStorage on mount
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const urlParams = new URLSearchParams(window.location.search)
+      const gren = urlParams.get('gren')
+      const sok = urlParams.get('sok')
+      const sort = urlParams.get('sort')
+      const hasUrlFilters = Boolean(gren || sok || sort)
+
+      if (hasUrlFilters) {
+        if (gren === 'racing' || gren === 'rally' || gren === 'all') setDiscipline(gren)
+        if (sok) setSearchQuery(sok)
+        if (sort === 'code-asc' || sort === 'popular' || sort === 'price-asc' || sort === 'price-desc' || sort === 'name-asc') {
+          setSortBy(sort)
+        }
+      } else {
+        try {
+          const saved = sessionStorage.getItem(FILTER_STORAGE_KEY)
+          if (saved) {
+            const parsed = JSON.parse(saved)
+            if (parsed.discipline === 'racing' || parsed.discipline === 'rally' || parsed.discipline === 'all') {
+              setDiscipline(parsed.discipline)
+            }
+            if (typeof parsed.searchQuery === 'string') {
+              setSearchQuery(parsed.searchQuery)
+            }
+            if (
+              parsed.sortBy === 'code-asc' ||
+              parsed.sortBy === 'popular' ||
+              parsed.sortBy === 'price-asc' ||
+              parsed.sortBy === 'price-desc' ||
+              parsed.sortBy === 'name-asc'
+            ) {
+              setSortBy(parsed.sortBy)
+            }
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      setFiltersRestored(true)
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  // Persist filters to sessionStorage and URL query params without triggering Next.js server navigation
+  useEffect(() => {
+    if (!filtersRestored) return
+
+    try {
+      sessionStorage.setItem(
+        FILTER_STORAGE_KEY,
+        JSON.stringify({ discipline, searchQuery, sortBy })
+      )
+    } catch {
+      // Ignore storage errors
+    }
+
+    const params = new URLSearchParams()
+    if (discipline !== 'all') params.set('gren', discipline)
+    if (searchQuery.trim()) params.set('sok', searchQuery.trim())
+    if (sortBy !== 'code-asc') params.set('sort', sortBy)
+
+    const qs = params.toString()
+    const targetUrl = qs ? `${pathname}?${qs}` : pathname
+    const currentUrl = `${window.location.pathname}${window.location.search}`
+    if (targetUrl !== currentUrl) {
+      window.history.replaceState(null, '', targetUrl)
+    }
+  }, [filtersRestored, discipline, searchQuery, sortBy, pathname])
+
+  useEffect(() => {
+    if (mobileFiltersOpen || !mobileDrawerMounted) return
+    const timer = window.setTimeout(() => setMobileDrawerMounted(false), 320)
+    return () => window.clearTimeout(timer)
+  }, [mobileFiltersOpen, mobileDrawerMounted])
 
   const clearAllFilters = () => {
     setDiscipline('all')
-    setSelectedCategories([])
-    setOnlyInStock(false)
     setSearchQuery('')
   }
 
@@ -144,13 +238,6 @@ export function WebshopClient({ products }: WebshopClientProps) {
     const list = products.filter((p) => {
       if (discipline === 'racing' && p.discipline === 'rally') return false
       if (discipline === 'rally' && p.discipline === 'racing') return false
-
-      if (selectedCategories.length > 0) {
-        const hasCat = (p.categories || []).some((c) => selectedCategories.includes(c))
-        if (!hasCat) return false
-      }
-
-      if (onlyInStock && !p.inStock) return false
 
       if (q) {
         const haystack = `${p.productCode} ${p.title} ${p.description || ''}`.toLowerCase()
@@ -171,12 +258,25 @@ export function WebshopClient({ products }: WebshopClientProps) {
       if (sortBy === 'name-asc') return a.title.localeCompare(b.title, 'nb')
       return a.productCode.localeCompare(b.productCode, 'nb')
     })
-  }, [products, discipline, selectedCategories, onlyInStock, searchQuery, sortBy])
+  }, [products, discipline, searchQuery, sortBy])
+
+  const categorySections = useMemo(() => {
+    return CATEGORY_OPTIONS.map((cat) => ({
+      value: cat.value,
+      label: cat.label,
+      items: filteredProducts.filter((p) => (p.categories || []).includes(cat.value)),
+    })).filter((section) => section.items.length > 0)
+  }, [filteredProducts])
+
+  const scrollToCategory = (value: string) => {
+    const el = document.getElementById(`kat-${value}`)
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
 
   const hasActiveFilters =
     discipline !== 'all' ||
-    selectedCategories.length > 0 ||
-    onlyInStock ||
     searchQuery.trim().length > 0
 
   const handleQuickAdd = (e: React.MouseEvent, product: Product) => {
@@ -197,54 +297,14 @@ export function WebshopClient({ products }: WebshopClientProps) {
         <DisciplineSegmentedControl value={discipline} onChange={setDiscipline} />
       </div>
 
-      {/* Categories */}
-      <div className="pt-5 border-t border-neutral-200">
-        <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-900 mb-3">
-          Kategorier
-        </h3>
-        <div className="space-y-2">
-          {CATEGORY_OPTIONS.map((cat) => {
-            const count = products.filter((p) => (p.categories || []).includes(cat.value)).length
-            if (count === 0) return null
-            const checked = selectedCategories.includes(cat.value)
-            return (
-              <label key={cat.value} className="flex items-center justify-between gap-2 cursor-pointer group">
-                <span className="flex items-center gap-2.5 text-sm text-neutral-700 group-hover:text-neutral-950">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleCategory(cat.value)}
-                    className="w-4 h-4 rounded border-neutral-300 accent-brand-red cursor-pointer"
-                  />
-                  <span>{cat.label}</span>
-                </span>
-                <span className="text-xs text-neutral-400">{count}</span>
-              </label>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Stock toggle */}
-      <div className="pt-5 border-t border-neutral-200">
-        <label className="flex items-center gap-2.5 text-sm text-neutral-700 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={onlyInStock}
-            onChange={(e) => setOnlyInStock(e.target.checked)}
-            className="w-4 h-4 rounded border-neutral-300 accent-brand-red cursor-pointer"
-          />
-          <span>Kun varer på lager</span>
-        </label>
-      </div>
-
       {hasActiveFilters && (
         <button
           type="button"
           onClick={clearAllFilters}
-          className="text-xs font-bold uppercase tracking-wider text-brand-red hover:underline"
+          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 active:scale-[0.98] text-xs font-semibold text-neutral-800 transition-[background-color,transform] duration-150"
         >
-          Nullstill alle filtre
+          <ArrowCounterClockwise size={15} weight="bold" />
+          Nullstill filtre
         </button>
       )}
     </div>
@@ -262,7 +322,7 @@ export function WebshopClient({ products }: WebshopClientProps) {
               <span className="text-neutral-500">Alle priser inkl. 25 % MVA</span>
             </div>
             <h1 className="text-2xl md:text-4xl font-conthrax uppercase tracking-wider text-neutral-950">
-              B-Zero Webshop
+              Webshop
             </h1>
           </div>
 
@@ -300,32 +360,100 @@ export function WebshopClient({ products }: WebshopClientProps) {
         </div>
       </div>
 
-      {/* Main Content: Left Filter Sidebar + Product Grid */}
-      <div className="max-w-7xl mx-auto px-6 py-8 pb-24">
-        <div className="flex gap-10">
-          {/* Desktop Left Sidebar */}
-          <aside className="hidden lg:block w-60 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto">
-            {filterSidebarContent}
-          </aside>
+      {/* Category Shortcuts Bar */}
+      <div className="sticky top-[86px] md:top-[66px] z-30 border-b border-neutral-200 bg-neutral-50/90 backdrop-blur-md shadow-xs">
+        <div className="max-w-7xl mx-auto px-6 py-3.5">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            {CATEGORY_OPTIONS.map((cat) => {
+              const Icon = CATEGORY_ICONS[cat.value] ?? Wrench
+              const count = categorySections.find((s) => s.value === cat.value)?.items.length ?? 0
+              const isEmpty = count === 0
 
-          {/* Right Product Area */}
-          <div className="flex-1 min-w-0">
-            {/* Toolbar: mobile filter btn + count + sort */}
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-neutral-200">
-              <div className="flex items-center gap-3">
+              return (
+                <button
+                  key={cat.value}
+                  type="button"
+                  disabled={isEmpty}
+                  onClick={() => scrollToCategory(cat.value)}
+                  className={`group inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold border transition-all min-w-0 ${
+                    isEmpty
+                      ? 'bg-neutral-100/80 border-neutral-200/80 text-neutral-400 opacity-50 cursor-not-allowed'
+                      : 'bg-white hover:border-brand-red/60 hover:shadow-xs active:scale-[0.98] border-neutral-200 text-neutral-800'
+                  }`}
+                >
+                  <span
+                    className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
+                      isEmpty
+                        ? 'bg-neutral-200/60 text-neutral-400'
+                        : 'bg-neutral-100 group-hover:bg-brand-red/10 text-neutral-700 group-hover:text-brand-red'
+                    }`}
+                  >
+                    <Icon size={15} weight="bold" />
+                  </span>
+                  <span className="truncate">{cat.label}</span>
+                  <span className="font-mono text-xs text-neutral-400 font-normal tabular-nums min-w-[2ch] text-right ml-auto sm:ml-0 shrink-0">
+                    {count}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content: Full-Width Toolbar + Product Grid */}
+      <div className="max-w-7xl mx-auto px-6 py-8 pb-24">
+        {/* Toolbar: inline filters on desktop, mobile filter btn on small screens */}
+        <div className="mb-8 pb-5 border-b border-neutral-200 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Mobile Filter + Reset */}
+            <div className="flex items-center gap-2.5 lg:hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileDrawerMounted(true)
+                  setMobileFiltersOpen(true)
+                }}
+                className="inline-flex items-center gap-2 bg-neutral-950 text-white text-xs font-semibold px-4 py-2 rounded-full"
+              >
+                <SlidersHorizontal size={16} weight="bold" />
+                Filter
+              </button>
+              {hasActiveFilters && (
                 <button
                   type="button"
-                  onClick={() => setMobileFiltersOpen(true)}
-                  className="lg:hidden inline-flex items-center gap-2 bg-neutral-950 text-white text-xs font-semibold px-4 py-2 rounded-full"
+                  onClick={clearAllFilters}
+                  className="inline-flex items-center gap-1.5 border border-neutral-300 bg-white hover:bg-neutral-100 text-neutral-700 text-xs font-semibold px-3 py-2 rounded-full transition-colors"
                 >
-                  <SlidersHorizontal size={16} weight="bold" />
-                  Filter
+                  <ArrowCounterClockwise size={14} weight="bold" />
+                  Nullstill
                 </button>
-                <span className="text-sm text-neutral-500 font-medium tabular-nums">
-                  {filteredProducts.length} {filteredProducts.length === 1 ? 'produkt' : 'produkter'}
-                  <span className="hidden sm:inline text-neutral-400"> · {DISCIPLINE_SUBTITLES[discipline]}</span>
-                </span>
+              )}
+            </div>
+
+            {/* Desktop Inline Filters */}
+            <div className="hidden lg:flex items-center gap-5">
+              <div className="w-56">
+                <DisciplineSegmentedControl value={discipline} onChange={setDiscipline} />
               </div>
+
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 active:scale-[0.98] text-xs font-semibold text-neutral-800 transition-[background-color,transform] duration-150"
+                >
+                  <ArrowCounterClockwise size={14} weight="bold" />
+                  Nullstill filtre
+                </button>
+              )}
+            </div>
+
+            {/* Sort + Desktop Count */}
+            <div className="flex items-center gap-4 ml-auto">
+              <span className="hidden xl:inline text-sm text-neutral-500 font-medium tabular-nums">
+                {filteredProducts.length} {filteredProducts.length === 1 ? 'produkt' : 'produkter'}
+              </span>
 
               <select
                 value={sortBy}
@@ -340,6 +468,13 @@ export function WebshopClient({ products }: WebshopClientProps) {
                 <option value="name-asc">Navn: A–Å</option>
               </select>
             </div>
+          </div>
+
+          <p className="xl:hidden text-sm text-neutral-500 font-medium tabular-nums">
+            {filteredProducts.length} {filteredProducts.length === 1 ? 'produkt' : 'produkter'}
+            <span className="text-neutral-400"> · {DISCIPLINE_SUBTITLES[discipline]}</span>
+          </p>
+        </div>
 
             {filteredProducts.length === 0 ? (
               <div className="bg-neutral-50 border border-neutral-200 rounded-2xl p-12 text-center">
@@ -355,91 +490,119 @@ export function WebshopClient({ products }: WebshopClientProps) {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-                {filteredProducts.map((product) => {
-                  const firstImg = product.images?.[0]
-                  const imgUrl = firstImg?.asset?.url
-                    ? optimizeSanityUrl(firstImg.asset.url, 600, 80)
-                    : null
-                  const prefix = getPartPrefix(product.productCode)
-                  const isSpecialOrder = prefix === '40' || prefix === '50'
-                  const isAdded = justAddedId === product._id
-
+              <div className="space-y-14 md:space-y-16">
+                {categorySections.map((section, sectionIdx) => {
+                  const Icon = CATEGORY_ICONS[section.value] ?? Wrench
                   return (
-                    <Link
-                      key={product._id}
-                      href={`/webshop/${product.slug.current}`}
-                      className="group flex flex-col bg-white rounded-2xl border border-neutral-200/80 hover:border-neutral-400 hover:shadow-lg transition-[border-color,box-shadow] duration-300 overflow-hidden"
+                    <section
+                      key={section.value}
+                      id={`kat-${section.value}`}
+                      className={`scroll-mt-56 sm:scroll-mt-44 md:scroll-mt-40 ${sectionIdx > 0 ? 'pt-10 border-t border-neutral-200' : ''}`}
                     >
-                      {/* Clean Porsche-inspired Image Frame */}
-                      <div className="relative aspect-square bg-neutral-100 overflow-hidden flex items-center justify-center p-4">
-                        {imgUrl ? (
-                          <Image
-                            src={imgUrl}
-                            alt={firstImg?.alt || product.title}
-                            fill
-                            sizes="(min-width: 1280px) 240px, (min-width: 768px) 30vw, 45vw"
-                            className="object-contain p-3 group-hover:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <div className="flex flex-col items-center justify-center text-neutral-300">
-                            <Image
-                              src="/B-ZERO-logo.svg"
-                              alt="B-Zero"
-                              width={110}
-                              height={32}
-                              className="opacity-15 invert"
-                              unoptimized
-                            />
-                          </div>
-                        )}
-
-                        <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-xs text-neutral-700 font-mono text-[10px] font-bold px-2 py-0.5 rounded-md border border-neutral-200">
-                          {product.productCode}
-                        </span>
-
-                        {!product.inStock && (
-                          <span className="absolute top-3 right-3 bg-neutral-900 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">
-                            Utsolgt
+                      <div className="mb-6">
+                        <div className="flex items-center gap-3">
+                          <span className="w-9 h-9 rounded-xl bg-neutral-100 border border-neutral-200/80 text-neutral-800 flex items-center justify-center shrink-0">
+                            <Icon size={18} weight="bold" />
                           </span>
-                        )}
-                      </div>
-
-                      <div className="p-4 flex flex-col flex-1 justify-between gap-3">
-                        <div>
-                          <h2 className="text-sm font-semibold text-neutral-900 group-hover:text-brand-red transition-colors line-clamp-2 leading-snug">
-                            {product.title}
+                          <h2 className="text-lg md:text-xl font-conthrax uppercase tracking-wider text-neutral-950">
+                            {section.label}
                           </h2>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-2 pt-1">
-                          <span className="text-sm md:text-base font-bold text-neutral-950 tabular-nums">
-                            {formatNok(product.price)}
+                          <span className="text-xs font-semibold text-neutral-500 bg-neutral-100 px-2.5 py-0.5 rounded-full tabular-nums">
+                            {section.items.length}
                           </span>
-
-                          {!isSpecialOrder && product.inStock && (
-                            <button
-                              type="button"
-                              onClick={(e) => handleQuickAdd(e, product)}
-                              aria-label={`Legg ${product.title} i handlekurv`}
-                              className={`p-2 rounded-full border transition-colors ${
-                                isAdded
-                                  ? 'bg-emerald-600 border-emerald-600 text-white'
-                                  : 'bg-neutral-50 border-neutral-200 text-neutral-700 hover:bg-neutral-950 hover:border-neutral-950 hover:text-white'
-                              }`}
-                            >
-                              {isAdded ? <Check size={15} weight="bold" /> : <Plus size={15} weight="bold" />}
-                            </button>
-                          )}
                         </div>
+                        <div className="w-14 h-1 bg-brand-red rounded-full mt-2.5" />
                       </div>
-                    </Link>
+
+                      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+                        {section.items.map((product, index) => {
+                          const firstImg = product.images?.[0]
+                          const imgUrl = firstImg?.asset?.url
+                            ? optimizeSanityUrl(firstImg.asset.url, 600, 80)
+                            : null
+                          const prefix = getPartPrefix(product.productCode)
+                          const isSpecialOrder = prefix === '40' || prefix === '50'
+                          const isAdded = justAddedId === product._id
+
+                          return (
+                            <Link
+                              key={`${section.value}-${product._id}`}
+                              href={`/webshop/${product.slug.current}`}
+                              prefetch={!WEBSHOP_PASSWORD_PROTECTED}
+                              className="group flex flex-col bg-white rounded-2xl border border-neutral-200/80 hover:border-neutral-400 hover:shadow-lg transition-[border-color,box-shadow] duration-300 overflow-hidden"
+                            >
+                              {/* Clean Porsche-inspired Image Frame */}
+                              <div className="relative aspect-square bg-neutral-100 overflow-hidden flex items-center justify-center p-4">
+                                {imgUrl ? (
+                                  <Image
+                                    src={imgUrl}
+                                    alt={firstImg?.alt || product.title}
+                                    fill
+                                    priority={sectionIdx === 0 && index < 4}
+                                    sizes="(min-width: 1280px) 240px, (min-width: 768px) 30vw, 45vw"
+                                    className="object-contain p-3 group-hover:scale-105 transition-transform duration-500"
+                                  />
+                                ) : (
+                                  <div className="flex flex-col items-center justify-center text-neutral-300">
+                                    <Image
+                                      src="/B-ZERO-logo.svg"
+                                      alt="B-Zero"
+                                      width={110}
+                                      height={32}
+                                      className="opacity-15 invert"
+                                      unoptimized
+                                    />
+                                  </div>
+                                )}
+
+                                <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-xs text-neutral-700 font-mono text-[10px] font-bold px-2 py-0.5 rounded-md border border-neutral-200">
+                                  {product.productCode}
+                                </span>
+
+                                {!product.inStock && (
+                                  <span className="absolute top-3 right-3 bg-neutral-900 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">
+                                    Utsolgt
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="p-4 flex flex-col flex-1 justify-between gap-3">
+                                <div>
+                                  <h3 className="text-sm font-semibold text-neutral-900 group-hover:text-brand-red transition-colors line-clamp-2 leading-snug">
+                                    {product.title}
+                                  </h3>
+                                </div>
+
+                                <div className="flex items-center justify-between gap-2 pt-1">
+                                  <span className="text-sm md:text-base font-bold text-neutral-950 tabular-nums">
+                                    {formatNok(product.price)}
+                                  </span>
+
+                                  {!isSpecialOrder && product.inStock && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => handleQuickAdd(e, product)}
+                                      aria-label={`Legg ${product.title} i handlekurv`}
+                                      className={`p-2 rounded-full border transition-colors ${
+                                        isAdded
+                                          ? 'bg-emerald-600 border-emerald-600 text-white'
+                                          : 'bg-neutral-50 border-neutral-200 text-neutral-700 hover:bg-neutral-950 hover:border-neutral-950 hover:text-white'
+                                      }`}
+                                    >
+                                      {isAdded ? <Check size={15} weight="bold" /> : <Plus size={15} weight="bold" />}
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            </Link>
+                          )
+                        })}
+                      </div>
+                    </section>
                   )
                 })}
               </div>
             )}
-          </div>
-        </div>
       </div>
 
       {/* Mobile Filter Drawer */}
@@ -474,7 +637,7 @@ export function WebshopClient({ products }: WebshopClientProps) {
               <X size={20} weight="bold" />
             </button>
           </div>
-          {filterSidebarContent}
+          {(mobileFiltersOpen || mobileDrawerMounted) && filterSidebarContent}
         </div>
       </div>
     </div>

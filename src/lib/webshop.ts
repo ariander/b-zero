@@ -26,12 +26,13 @@ export interface Product {
 
 export const CATEGORY_OPTIONS = [
   { value: 'dekk', label: 'Dekk' },
-  { value: 'slitedeler', label: 'Slitedeler' },
+  { value: 'motor-drivverk', label: 'Motor' },
+  { value: 'understell-bremser', label: 'Understell' },
   { value: 'racing-kit', label: 'Racing kit' },
   { value: 'rally-kit', label: 'Rally kit' },
   { value: 'brukte-deler', label: 'Brukte deler' },
-  { value: 'ecu-map', label: 'ECU / Race map' },
-  { value: 'biler', label: 'Løpsklare biler' },
+  { value: 'ecu-map', label: 'ECU' },
+  { value: 'biler', label: 'Biler' },
 ] as const
 
 export const PART_TYPE_OPTIONS = [
@@ -65,10 +66,12 @@ export function getDisciplineLabel(discipline: Product['discipline']): string {
 
 export const POSTEN_SHIPPING_NOK = 250
 
+const nokFormatter = new Intl.NumberFormat('nb-NO', {
+  style: 'currency',
+  currency: 'NOK',
+  maximumFractionDigits: 0,
+})
+
 export function formatNok(amount: number): string {
-  return new Intl.NumberFormat('nb-NO', {
-    style: 'currency',
-    currency: 'NOK',
-    maximumFractionDigits: 0,
-  }).format(amount)
+  return nokFormatter.format(amount)
 }

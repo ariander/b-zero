@@ -1,9 +1,10 @@
 import crypto from 'crypto'
-import { NextResponse } from 'next/server'
+import { after, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { formatNok, getPartPrefix, POSTEN_SHIPPING_NOK, type Product } from '@/lib/webshop'
+import { WEBSHOP_PASSWORD_PROTECTED } from '@/lib/webshop-config'
 import { isWebshopUnlocked } from '@/lib/webshop-auth'
-import { getProducts } from '@/sanity/lib/client'
+import { getProductsByIds } from '@/sanity/lib/client'
 
 interface CheckoutItem {
   productId: string
@@ -41,7 +42,7 @@ function escapeHtml(str: string): string {
 
 export async function POST(req: Request) {
   try {
-    if (!(await isWebshopUnlocked())) {
+    if (WEBSHOP_PASSWORD_PROTECTED && !(await isWebshopUnlocked())) {
       return NextResponse.json({ error: 'Ikke autorisert' }, { status: 401 })
     }
 
@@ -61,7 +62,11 @@ export async function POST(req: Request) {
     }
 
     // Slå opp autoritative priser og produktdata fra Sanity (aldri stol på pris fra klient)
-    const sanityProducts: Product[] = await getProducts()
+    const requestedIds = Array.from(
+      new Set(rawItems.map((r) => r.productId).filter((id): id is string => typeof id === 'string'))
+    )
+    const sanityProducts: Pick<Product, '_id' | 'productCode' | 'title' | 'price' | 'inStock'>[] =
+      await getProductsByIds(requestedIds)
     const productMap = new Map(sanityProducts.map((p) => [p._id, p]))
 
     const items: CheckoutItem[] = []
@@ -214,18 +219,20 @@ export async function POST(req: Request) {
         emailSent = true
       }
 
-      // Send kopi til webshop-admin hvis konfigurert og forskjellig fra mottaker
+      // Send kopi til webshop-admin i bakgrunnen slik at kundens svar ikke forsinkes
       const adminEmail = process.env.ADMIN_EMAIL || 'webshop@bzero.no'
       if (emailSent && adminEmail.toLowerCase() !== safeCustomer.email.toLowerCase()) {
-        await resend.emails
-          .send({
-            from: fromAddress,
-            to: [adminEmail],
-            replyTo: safeCustomer.email,
-            subject: `[Ny testordre] ${orderId} — ${safeCustomer.name} (${formatNok(total)})`,
-            html: receiptHtml,
-          })
-          .catch(() => {})
+        after(async () => {
+          await resend.emails
+            .send({
+              from: fromAddress,
+              to: [adminEmail],
+              replyTo: safeCustomer.email,
+              subject: `[Ny testordre] ${orderId} — ${safeCustomer.name} (${formatNok(total)})`,
+              html: receiptHtml,
+            })
+            .catch(() => {})
+        })
       }
     }
 

@@ -63,12 +63,13 @@ export const productType = defineType({
             options: {
                 list: [
                     { title: 'Dekk', value: 'dekk' },
-                    { title: 'Slitedeler', value: 'slitedeler' },
+                    { title: 'Motor', value: 'motor-drivverk' },
+                    { title: 'Understell', value: 'understell-bremser' },
                     { title: 'Racing kit', value: 'racing-kit' },
                     { title: 'Rally kit', value: 'rally-kit' },
                     { title: 'Brukte deler', value: 'brukte-deler' },
-                    { title: 'ECU / Race map', value: 'ecu-map' },
-                    { title: 'Løpsklare biler', value: 'biler' },
+                    { title: 'ECU', value: 'ecu-map' },
+                    { title: 'Biler', value: 'biler' },
                 ],
             },
             validation: (rule) => rule.required().min(1),
