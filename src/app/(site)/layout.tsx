@@ -40,6 +40,9 @@ export default function SiteLayout({
           <Link href="/" className="hover:text-brand-red transition">
             bzero.no
           </Link>
+          <Link href="/studio" className="text-neutral-500 hover:text-neutral-300 font-medium transition">
+            Sanity Login
+          </Link>
         </div>
       </div>
     </footer>

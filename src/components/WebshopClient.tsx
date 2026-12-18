@@ -389,7 +389,7 @@ export function WebshopClient({ products }: WebshopClientProps) {
                   className={`group inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold border transition-all min-w-0 ${
                     isEmpty
                       ? 'bg-neutral-100/80 border-neutral-200/80 text-neutral-400 opacity-50 cursor-not-allowed'
-                      : 'bg-white hover:border-brand-red/60 hover:shadow-xs active:scale-[0.98] border-neutral-200 text-neutral-800'
+                      : 'bg-white hover:border-brand-red/60 hover:shadow-xs active:scale-[0.98] border-neutral-200 text-neutral-800 cursor-pointer'
                   }`}
                 >
                   <span
