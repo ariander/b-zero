@@ -3,19 +3,15 @@ import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkBreaks from 'remark-breaks'
-import { client, getProductBySlug } from '@/sanity/lib/client'
+import { getProductBySlug } from '@/sanity/lib/client'
 import { WebshopProductDetail } from '@/components/WebshopProductDetail'
 import { WEBSHOP_PASSWORD_PROTECTED } from '@/lib/webshop-config'
 
 export const revalidate = 3600
 
-export async function generateStaticParams() {
-  if (WEBSHOP_PASSWORD_PROTECTED) return []
-  const products = await client.fetch<{ slug: string }[]>(
-    `*[_type == "product" && isActive != false && !(_id in path("drafts.**")) && defined(slug.current)] { "slug": slug.current }`
-  )
-  return products.map((product) => ({ slug: product.slug }))
-}
+// Merk: generateStaticParams kan ikke være eksportert så lenge WebshopLayout bruker cookies()
+// for passordbeskyttelse (det utløser DYNAMIC_SERVER_USAGE på Next.js 16).
+// Når WEBSHOP_PASSWORD_PROTECTED settes til false, caches produktsidene automatisk via ISR (revalidate = 3600).
 
 export async function generateMetadata({
   params,
