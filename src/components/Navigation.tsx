@@ -25,14 +25,14 @@ export function Navigation() {
         setIsOpen(false)
     }
 
-    const navLinks = [
+    const navLinks: { name: string; href: string; external?: boolean }[] = [
         { name: 'Hjem', href: '/' },
         { name: 'Nyheter', href: '/nyheter' },
         { name: 'Terminliste', href: '/sesonger' },
         { name: 'Kom i gang', href: '/kom-i-gang' },
         { name: 'Byggeguide', href: '/byggeguide' },
         { name: 'Reglement', href: '/reglement' },
-        { name: 'Webshop', href: 'https://rpcwebshop.no/', external: true },
+        { name: 'Webshop', href: '/webshop' },
         { name: 'Kontakt', href: '/kontakt' },
     ]
 
