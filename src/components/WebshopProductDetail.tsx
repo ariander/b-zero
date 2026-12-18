@@ -12,6 +12,7 @@ import {
   Cpu,
   Car,
   Phone,
+  SpinnerGap,
 } from '@phosphor-icons/react'
 import {
   formatNok,
@@ -36,9 +37,14 @@ export function WebshopProductDetail({
   const [selectedImageIdx, setSelectedImageIdx] = useState(0)
   const [quantity, setQuantity] = useState(Math.max(1, product.defaultQuantity ?? 1))
   const [added, setAdded] = useState(false)
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null)
 
   const images = product.images || []
   const activeImg = images[selectedImageIdx]
+  const activeUrl = activeImg?.asset?.url
+    ? optimizeSanityUrl(activeImg.asset.url, 800, 80)
+    : null
+  const isImageLoading = Boolean(activeUrl && loadedUrl !== activeUrl)
   const prefix = getPartPrefix(product.productCode)
   const partTypeLabel = getPartTypeLabel(product.productCode)
   const priceExMva = Math.round(product.price / 1.25)
@@ -84,15 +90,32 @@ export function WebshopProductDetail({
           {/* Left: Image Gallery */}
           <div className="space-y-4">
             <div className="relative aspect-square bg-neutral-100 rounded-3xl border border-neutral-200 overflow-hidden flex items-center justify-center">
-              {activeImg?.asset?.url ? (
-                <Image
-                  src={optimizeSanityUrl(activeImg.asset.url, 1000, 85)}
-                  alt={activeImg.alt || product.title}
-                  fill
-                  priority
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  className="object-contain p-6"
-                />
+              {activeUrl ? (
+                <>
+                  {isImageLoading && (
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <SpinnerGap size={28} weight="bold" className="animate-spin text-neutral-400" />
+                    </div>
+                  )}
+                  <Image
+                    key={activeUrl}
+                    ref={(el) => {
+                      if (el && el.complete && el.naturalWidth > 0 && loadedUrl !== activeUrl) {
+                        setLoadedUrl(activeUrl)
+                      }
+                    }}
+                    src={activeUrl}
+                    alt={activeImg.alt || product.title}
+                    fill
+                    priority
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                    onLoad={() => setLoadedUrl(activeUrl)}
+                    onError={() => setLoadedUrl(activeUrl)}
+                    className={`object-contain p-6 transition-opacity duration-200 ${
+                      isImageLoading ? 'opacity-0' : 'opacity-100'
+                    }`}
+                  />
+                </>
               ) : (
                 <Image
                   src="/B-ZERO-logo.svg"

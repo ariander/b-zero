@@ -220,13 +220,13 @@ export async function POST(req: Request) {
       }
 
       // Send kopi til webshop-admin i bakgrunnen slik at kundens svar ikke forsinkes
-      const adminEmail = process.env.ADMIN_EMAIL || 'webshop@bzero.no'
-      if (emailSent && adminEmail.toLowerCase() !== safeCustomer.email.toLowerCase()) {
+      const webshopOrderEmail = process.env.WEBSHOP_ORDER_EMAIL || 'webshop@bzero.no'
+      if (emailSent && webshopOrderEmail.toLowerCase() !== safeCustomer.email.toLowerCase()) {
         after(async () => {
           await resend.emails
             .send({
               from: fromAddress,
-              to: [adminEmail],
+              to: [webshopOrderEmail],
               replyTo: safeCustomer.email,
               subject: `[Ny testordre] ${orderId} — ${safeCustomer.name} (${formatNok(total)})`,
               html: receiptHtml,
