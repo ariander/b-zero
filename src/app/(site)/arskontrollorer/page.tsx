@@ -2,9 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import { parse } from 'csv-parse/sync';
 import { getCountyFromPostalCode } from '@/utils/counties';
-import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, ClipboardText } from '@phosphor-icons/react/dist/ssr';
+import { ClipboardText } from '@phosphor-icons/react/dist/ssr';
 import InspectorDirectory, { Inspector } from './InspectorDirectory';
 
 export const metadata = {
@@ -72,10 +71,6 @@ export default function InspectorsPage() {
             </section>
 
             <div className="max-w-6xl mx-auto px-6 py-12 md:py-20">
-                <Link href="/reglement" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white shadow-sm border border-slate-200 text-slate-700 font-conthrax text-sm tracking-wider uppercase transition-all hover:bg-slate-50 hover:border-slate-300 group mb-10">
-                    <ArrowLeft weight="bold" className="transition-transform group-hover:-translate-x-1" /> Tilbake til reglement
-                </Link>
-
                 <InspectorDirectory groupedData={groupedData} />
             </div>
         </div>
