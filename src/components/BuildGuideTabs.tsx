@@ -613,51 +613,60 @@ export default function BuildGuideTabs() {
                                     <p className="text-slate-700 mb-4">Det nest mest stilte spørsmålet vi får er; hva bytter dere av slitedeler når man bygger bil? Det korte svaret på dette er at <strong className="font-semibold text-slate-900">selv bytter vi det aller meste av slitedeler.</strong></p>
                                     <p className="text-slate-700 mb-6">Årsaken til det er å være sikker på at vi ikke legger masse tid, penger og jobb for å stille til start i løp, for så å måtte bryte løpet pga. en billig slitedel som ryker fordi den var gammel og slitt. Bilen går imidlertid ikke fortere fordi deler ser nye og blanke ut, så her må man bruke skjønn.</p>
 
-                                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                                    <div className="not-prose grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
                                         {/* Understell */}
-                                        <div className="bg-slate-50 border border-slate-200 p-6 rounded-xl">
-                                            <h4 className="font-bold border-b border-slate-200 pb-2 mb-4 text-slate-800 uppercase tracking-wider text-sm">Understell</h4>
-                                            <ul className="space-y-2 text-sm text-slate-600">
-                                                <li className="flex justify-between gap-4"><span>Bærebruer (2stk)</span> <span className="text-right w-24 shrink-0">1 100,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Stabstag foran</span> <span className="text-right w-24 shrink-0">350,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Drivaksler (2stk)</span> <span className="text-right w-24 shrink-0">2 700,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Standard fjærer (2stk)</span> <span className="text-right w-24 shrink-0">1 600,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Støtdempere bak (2stk)</span> <span className="text-right w-24 shrink-0">1 780,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Støtdempere foran (2stk)</span> <span className="text-right w-24 shrink-0">2 180,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Foringer bakstilling</span> <span className="text-right w-24 shrink-0">340,-</span></li>
-                                                <li className="flex justify-between gap-4 font-bold text-slate-800 mt-2 pt-2 border-t border-slate-200"><span>Sum</span> <span className="text-right w-24 shrink-0">10 050,-</span></li>
+                                        <div className="bg-slate-50 border border-slate-200 p-5 rounded-xl flex flex-col">
+                                            <h4 className="font-conthrax font-bold border-b border-slate-200 pb-2 mb-4 text-slate-800 uppercase tracking-wider text-sm">Understell</h4>
+                                            <ul className="list-none pl-0 my-0 space-y-2 text-sm text-slate-600 flex-1">
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Bærebruer (2stk)</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">1 100,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Stabstag foran</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">350,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Drivaksler (2stk)</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">2 700,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Standard fjærer (2stk)</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">1 600,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Støtdempere bak (2stk)</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">1 780,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Støtdempere foran (2stk)</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">2 180,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Foringer bakstilling</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">340,-</span></li>
                                             </ul>
+                                            <div className="flex justify-between items-baseline gap-3 text-sm font-bold text-slate-800 mt-4 pt-3 border-t border-slate-200">
+                                                <span>Sum</span>
+                                                <span className="text-right shrink-0 whitespace-nowrap tabular-nums">10 050,-</span>
+                                            </div>
                                         </div>
                                         {/* Hjul og Bremser */}
-                                        <div className="bg-slate-50 border border-slate-200 p-6 rounded-xl">
-                                            <h4 className="font-bold border-b border-slate-200 pb-2 mb-4 text-slate-800 uppercase tracking-wider text-sm">Hjul & Bremser</h4>
-                                            <ul className="space-y-2 text-sm text-slate-600">
-                                                <li className="flex justify-between gap-4"><span>Bremseklosser RPC</span> <span className="text-right w-24 shrink-0">1 390,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Skiver foran (2stk)</span> <span className="text-right w-24 shrink-0">640,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Tromler bak (2stk)</span> <span className="text-right w-24 shrink-0">560,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Bremsesett bak</span> <span className="text-right w-24 shrink-0">835,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Håndbrekk wire (2stk)</span> <span className="text-right w-24 shrink-0">520,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Hjullager foran (2stk)</span> <span className="text-right w-24 shrink-0">976,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Hjullager bak (2stk)</span> <span className="text-right w-24 shrink-0">1 556,-</span></li>
-                                                <li className="flex justify-between gap-4 font-bold text-slate-800 mt-2 pt-2 border-t border-slate-200"><span>Sum</span> <span className="text-right w-24 shrink-0">6 477,-</span></li>
+                                        <div className="bg-slate-50 border border-slate-200 p-5 rounded-xl flex flex-col">
+                                            <h4 className="font-conthrax font-bold border-b border-slate-200 pb-2 mb-4 text-slate-800 uppercase tracking-wider text-sm">Hjul &amp; Bremser</h4>
+                                            <ul className="list-none pl-0 my-0 space-y-2 text-sm text-slate-600 flex-1">
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Bremseklosser RPC</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">1 390,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Skiver foran (2stk)</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">640,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Tromler bak (2stk)</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">560,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Bremsesett bak</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">835,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Håndbrekk wire (2stk)</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">520,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Hjullager foran (2stk)</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">976,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Hjullager bak (2stk)</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">1 556,-</span></li>
                                             </ul>
+                                            <div className="flex justify-between items-baseline gap-3 text-sm font-bold text-slate-800 mt-4 pt-3 border-t border-slate-200">
+                                                <span>Sum</span>
+                                                <span className="text-right shrink-0 whitespace-nowrap tabular-nums">6 477,-</span>
+                                            </div>
                                         </div>
                                         {/* Motor */}
-                                        <div className="bg-slate-50 border border-slate-200 p-6 rounded-xl">
-                                            <h4 className="font-bold border-b border-slate-200 pb-2 mb-4 text-slate-800 uppercase tracking-wider text-sm">Motorrom</h4>
-                                            <ul className="space-y-2 text-sm text-slate-600">
-                                                <li className="flex justify-between gap-4"><span>Dynamo</span> <span className="text-right w-24 shrink-0">1 300,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Radiator</span> <span className="text-right w-24 shrink-0">600,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Clutch og utløserlager</span> <span className="text-right w-24 shrink-0">1 200,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Vannpumpe m/reim</span> <span className="text-right w-24 shrink-0">835,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Luftfilter</span> <span className="text-right w-24 shrink-0">150,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Slanger</span> <span className="text-right w-24 shrink-0">250,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Oljefilter</span> <span className="text-right w-24 shrink-0">200,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Olje motor/gir</span> <span className="text-right w-24 shrink-0">1 000,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Tennplugger (3 stk)</span> <span className="text-right w-24 shrink-0">120,-</span></li>
-                                                <li className="flex justify-between gap-4"><span>Batteri</span> <span className="text-right w-24 shrink-0">900,-</span></li>
-                                                <li className="flex justify-between gap-4 font-bold text-slate-800 mt-2 pt-2 border-t border-slate-200"><span>Sum</span> <span className="text-right w-24 shrink-0">6 555,-</span></li>
+                                        <div className="bg-slate-50 border border-slate-200 p-5 rounded-xl flex flex-col">
+                                            <h4 className="font-conthrax font-bold border-b border-slate-200 pb-2 mb-4 text-slate-800 uppercase tracking-wider text-sm">Motorrom</h4>
+                                            <ul className="list-none pl-0 my-0 space-y-2 text-sm text-slate-600 flex-1">
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Dynamo</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">1 300,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Radiator</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">600,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Clutch og utløserlager</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">1 200,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Vannpumpe m/reim</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">835,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Luftfilter</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">150,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Slanger</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">250,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Oljefilter</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">200,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Olje motor/gir</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">1 000,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Tennplugger (3 stk)</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">120,-</span></li>
+                                                <li className="my-0 flex justify-between items-baseline gap-3"><span>Batteri</span> <span className="text-right shrink-0 whitespace-nowrap tabular-nums">900,-</span></li>
                                             </ul>
+                                            <div className="flex justify-between items-baseline gap-3 text-sm font-bold text-slate-800 mt-4 pt-3 border-t border-slate-200">
+                                                <span>Sum</span>
+                                                <span className="text-right shrink-0 whitespace-nowrap tabular-nums">6 555,-</span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
