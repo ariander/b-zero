@@ -177,7 +177,7 @@ export default function ReglementPage() {
                                                 </li>
                                                 <li className="flex items-start gap-2">
                                                     <div className="w-1.5 h-1.5 rounded-full bg-green-500 mt-1.5 shrink-0" />
-                                                    <span><strong>Enhetsdekk:</strong> Nankang AR-1 C1 Racing-spesifikasjon.</span>
+                                                    <span><strong>Enhetsdekk:</strong> Nankang AS-1 C1 Racing-spesifikasjon (155/55-14).</span>
                                                 </li>
                                                 <li className="flex items-start gap-2">
                                                     <div className="w-1.5 h-1.5 rounded-full bg-green-500 mt-1.5 shrink-0" />
@@ -185,7 +185,7 @@ export default function ReglementPage() {
                                                 </li>
                                                 <li className="flex items-start gap-2">
                                                     <div className="w-1.5 h-1.5 rounded-full bg-green-500 mt-1.5 shrink-0" />
-                                                    <span><strong>Påkrevde modifikasjoner:</strong> Strømbryter (kill switch), slepekroker foran/bak og lignende dekkes i detalj i vår <Link href="/kom-i-gang" className="text-blue-500 hover:text-blue-600 underline font-semibold">Byggeguide</Link>.</span>
+                                                    <span><strong>Påkrevde modifikasjoner:</strong> Strømbryter (kill switch), slepekroker foran/bak og lignende dekkes i detalj i vår <Link href="/byggeguide" className="text-blue-500 hover:text-blue-600 underline font-semibold">Byggeguide</Link>.</span>
                                                 </li>
                                             </ul>
                                         </div>
@@ -217,7 +217,7 @@ export default function ReglementPage() {
                                                 </li>
                                                 <li className="flex items-start gap-2">
                                                     <div className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
-                                                    <span><strong>Drive-by-wire fiks:</strong> Fjerne motorkutt ved brems på biler med elektronisk gasspjeld. <em>(Merk: Dette er den <strong>eneste</strong> lovlige måten å gjøre det på)</em>. <Link href="/kom-i-gang#drive-by-wire" className="text-blue-500 hover:text-blue-600 underline font-semibold">Se offisiell veiledning her.</Link></span>
+                                                    <span><strong>Drive-by-wire fiks:</strong> Fjerne motorkutt ved brems på biler med elektronisk gasspjeld. <em>(Merk: Dette er den <strong>eneste</strong> lovlige måten å gjøre det på)</em>. <Link href="/byggeguide#drive-by-wire" className="text-blue-500 hover:text-blue-600 underline font-semibold">Se offisiell veiledning her.</Link></span>
                                                 </li>
                                             </ul>
                                         </div>

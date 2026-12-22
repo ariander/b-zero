@@ -23,34 +23,9 @@ export default function KomIGangPage() {
                 <div className="max-w-4xl mx-auto px-6 relative z-10 text-center">
                     <Wrench size={64} className="text-brand-red mx-auto mb-6" />
                     <h1 className="text-2xl md:text-4xl font-conthrax uppercase tracking-wider mb-6">Kom i gang</h1>
-                    <p className="text-xl text-slate-300 font-light leading-relaxed mb-12">
+                    <p className="text-xl text-slate-300 font-light leading-relaxed">
                         Veien til startstreken er kortere enn du tror. Her er alt du trenger å vite om bygging av bil, lisenser, kjøreutstyr og praktiske rutiner for din første sesong.
                     </p>
-
-                    {/* Promo Boxes i Hero */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-6xl mx-auto">
-                        {/* Promo 1: Leiebørs */}
-                        <Link href="/leiebors" className="group bg-linear-to-r from-blue-600/90 to-blue-800/90 backdrop-blur-sm rounded-3xl p-6 md:p-8 shadow-2xl text-white flex flex-col items-start justify-between gap-4 text-left border border-white/10 hover:scale-[1.02] transition-all cursor-pointer">
-                            <div className="w-full">
-                                <div className="flex items-center justify-between w-full mb-2">
-                                    <h2 className="text-xl md:text-2xl font-conthrax uppercase tracking-wider drop-shadow-md">Prøve B-Zero?</h2>
-                                    <ArrowRight size={24} weight="bold" className="opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-                                </div>
-                                <p className="text-blue-100 text-base md:text-lg pr-8">Finn ledig bil for sesongen, trening eller enkelte løp.</p>
-                            </div>
-                        </Link>
-
-                        {/* Promo 2: Talentutvikling */}
-                        <Link href="/talentutvikling" className="group bg-linear-to-r from-amber-500/90 to-amber-700/90 backdrop-blur-sm rounded-3xl p-6 md:p-8 shadow-2xl text-white flex flex-col items-start justify-between gap-4 text-left border border-white/10 hover:scale-[1.02] transition-all cursor-pointer">
-                            <div className="w-full">
-                                <div className="flex items-center justify-between w-full mb-2">
-                                    <h2 className="text-xl md:text-2xl font-conthrax uppercase tracking-wider drop-shadow-md">Talentutvikling</h2>
-                                    <ArrowRight size={24} weight="bold" className="opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-                                </div>
-                                <p className="text-amber-100 text-base md:text-lg pr-8">Er du Bilsporttalentet 2026? Les om talentutvikling her.</p>
-                            </div>
-                        </Link>
-                    </div>
                 </div>
             </section>
 

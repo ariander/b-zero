@@ -54,19 +54,16 @@ export default function TalentutviklingPage() {
 
                         {/* 1. Introduksjon */}
                         <section id="introduksjon" className="scroll-mt-32">
-                            <h2 className="text-2xl md:text-3xl font-conthrax tracking-wider text-slate-900 mb-6 border-b-2 border-amber-500 inline-block pb-2">Drømmer du om å bli Bilsporttalentet 2026? 🏎️🏆</h2>
+                            <h2 className="text-2xl md:text-3xl font-conthrax tracking-wider text-slate-900 mb-6 border-b-2 border-amber-500 inline-block pb-2">Drømmer du om å bli Bilsporttalentet? 🏎️🏆</h2>
                             <div className="prose prose-slate prose-lg max-w-none text-slate-700 font-light leading-relaxed">
                                 <p>
-                                    B-Zero er mer enn bare racing og rally – det kan være et springbrett til en internasjonal karriere i bilsport. Nå er søknadsportalen for <strong>Bilsporttalentet 2026</strong> åpen, og vi utfordrer våre juniorer til å satse!
+                                    B-Zero er mer enn bare racing og rally – det kan være et springbrett til en internasjonal karriere i bilsport. Hvert år kårer Norges Bilsportforbund <strong>Bilsporttalentet</strong>, og vi utfordrer våre juniorer til å satse!
                                 </p>
                                 <p>
                                     Bilsporttalentet er Norges mest prestisjefylte talentkonkurranse innen bilsport, og er åpen for utøvere fra og med det året de fyller 15 år til og med det året de fyller 21 år. Norsk Bilsport søker kandidater som har det lille ekstra, med den beste totalpakken av kjøreteknikk, fysisk form, mekanisk forståelse og evne til å presentere seg selv.
                                 </p>
                                 <p>
-                                    Nå kan du søke om å bli en av <strong>fem finalister</strong> i Bilsporttalentet 2026. Finalen arrangeres på Vålerbanen og Gardermoen den 14. og 15. september, med <strong>søknadsfrist 17. august</strong>.
-                                </p>
-                                <p>
-                                    De fem utvalgte finalistene får prøve seg i en rekke krevende øvelser. Vinneren blir offentliggjort på NBF sin galla til høsten, og stikker av med en premiepott på hele <strong>300 000 kroner</strong>.
+                                    Hvert år plukkes det ut <strong>fem finalister</strong> som får prøve seg i en rekke krevende øvelser i finalen. Vinneren blir offentliggjort på NBFs premiegalla, og mottar en betydelig premiepott og støtte for å satse videre i bilsport.
                                 </p>
                                 <div className="mt-8 relative w-full h-64 md:h-96 rounded-2xl overflow-hidden shadow-lg border border-slate-200">
                                     <Image src="/talentutvikling/bzero-start.jpg" alt="B-Zero biler på startstreken" fill className="object-cover object-bottom" sizes="(max-width: 768px) 100vw, 75vw" />
@@ -97,7 +94,7 @@ export default function TalentutviklingPage() {
                                         <div>
                                             <h3 className="font-conthrax text-lg text-slate-800 m-0 mb-2">Bredden trengs</h3>
                                             <p className="m-0">
-                                                NBF ønsker søkere fra alle grener. Våre 2 juniorer i rally og 5-6 i racing er perfekte kandidater som viser mangfoldet i sporten.
+                                                NBF ønsker søkere fra alle grener. Våre juniorer i både rally og racing er perfekte kandidater som viser mangfoldet i sporten.
                                             </p>
                                         </div>
                                     </div>
@@ -120,7 +117,7 @@ export default function TalentutviklingPage() {
                             <h2 className="text-2xl md:text-3xl font-conthrax tracking-wider text-slate-900 mb-6 border-b-2 border-amber-500 inline-block pb-2">Dette ser juryen etter</h2>
                             <div className="prose prose-slate prose-lg max-w-none text-slate-700 font-light leading-relaxed">
                                 <p>
-                                    For å bli plukket ut til den prestisjetunge finalen på Vålerbanen, må du vise progresjon i tre hovedkategorier:
+                                    For å bli plukket ut til den prestisjetunge finalen, må du vise progresjon i tre hovedkategorier:
                                 </p>
 
                                 <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm my-8">
@@ -147,11 +144,6 @@ export default function TalentutviklingPage() {
                                 <p>
                                     Ta kontakt med oss i teamet, så tar vi en gjennomgang av søknaden din og hjelper deg med å spisse innholdet.
                                 </p>
-                                <p className="mt-4">
-                                    <a href="https://bilsport.no/na-kan-du-soke-pa-bilsporttalentet-2026/" target="_blank" rel="noreferrer" className="text-amber-600 hover:text-amber-700 font-medium underline underline-offset-4 transition-colors">
-                                        Les mer hos Norsk Bilsport
-                                    </a>
-                                </p>
                             </div>
 
                             {/* Application Box */}
@@ -161,9 +153,9 @@ export default function TalentutviklingPage() {
                                         <FileText size={40} className="text-amber-600" />
                                     </div>
                                     <div>
-                                        <h3 className="text-slate-900 font-conthrax tracking-wider text-lg mb-2">Send inn din søknad</h3>
+                                        <h3 className="text-slate-900 font-conthrax tracking-wider text-lg mb-2">Mer informasjon og søknad</h3>
                                         <p className="text-slate-500 text-sm font-light">
-                                            Klar til å ta steget? Gå direkte til NBFs søknadsportal for Bilsporttalentet 2026.
+                                            Vil du vite mer om kriterier, datoer og søknadsprosess? Besøk NBFs informasjonsside for Bilsporttalentet.
                                         </p>
                                     </div>
                                 </div>
@@ -173,7 +165,7 @@ export default function TalentutviklingPage() {
                                     rel="noreferrer"
                                     className="bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-6 rounded-full transition-colors flex items-center gap-2 whitespace-nowrap shadow-md focus:outline-hidden"
                                 >
-                                    Gå til søknad <ArrowRight weight="bold" />
+                                    Les mer hos NBF <ArrowRight weight="bold" />
                                 </a>
                             </div>
 

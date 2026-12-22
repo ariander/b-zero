@@ -93,10 +93,13 @@ export default function BaerekraftPage() {
                             <div className="prose prose-slate prose-lg max-w-none text-slate-700 font-light leading-relaxed">
                                 <h3 className="font-conthrax text-lg text-slate-800 mt-8 mb-4">Det skjulte avtrykket fra bilproduksjon</h3>
                                 <p>
-                                    Produksjon av en moderne bil er en enormt ressurs- og energiintensiv prosess. Før et kjøretøy forlader samlebåndet, kreves det utvinning av jernmalm for stål, bauxitt for aluminium, og petrokjemikalier for plast. Stålindustrien alene anslås å stå for mellom 7 og 9 prosent av de globale CO2-utslippene.
+                                    Produksjon av en moderne bil er en ressurs- og energiintensiv prosess. Før et kjøretøy forlater samlebåndet, kreves det utvinning av jernmalm for stål, bauxitt for aluminium, og petrokjemikalier for plast. Stålindustrien alene står for om lag 7 til 8 prosent av de globale klimagassutslippene.
                                 </p>
                                 <p>
-                                    Når man analyserer tallene, fremtrer proporsjonene tydelig. Produksjonen av en standard personbil genererer et fotavtrykk på om lag 6,8 tonn CO2-ekvivalenter. For elbiler er tallet enda høyere på grunn av batteriproduksjonen (ofte opp mot 26 tonn CO2-ekvivalenter for store biler). Å bygge en ny racerbil betyr at man starter med en massiv karbongjeld.
+                                    Når man analyserer tallene, fremtrer proporsjonene tydelig. Moderne livsløpsanalyser viser at produksjonen av en ny, tradisjonell personbil typisk genererer mellom 10 og 14 tonn CO2-ekvivalenter før den har kjørt sin første kilometer. For elbiler er produksjonsavtrykket enda høyere på grunn av batteriproduksjonen – ofte mellom 18 og 26 tonn CO2-ekvivalenter.
+                                </p>
+                                <p>
+                                    For en vanlig privatbil tjenes denne «karbongjelden» inn etter 50 000 til 80 000 kjørte kilometer. I motorsport er situasjonen en helt annen: En typisk racerbil kjører bare noen få tusen kilometer i året. En nybygd elektrisk racerbil vil derfor sjelden rekke å kjøre inn sitt eget produksjonsutslipp i løpet av levetiden.
                                 </p>
 
                                 <h3 className="font-conthrax text-lg text-slate-800 mt-8 mb-4">Sirkulærøkonomi i praksis: B-Zero-metoden</h3>
@@ -104,7 +107,7 @@ export default function BaerekraftPage() {
                                     I stedet for å bygge nye kjøretøy krever B-Zero-reglementet at man tar utgangspunkt i en eksisterende Citroën C1, Peugeot 107 eller Toyota Aygo produsert mellom 2005 og 2014. Karbonfotavtrykket fra produksjonen av disse bilene er for lengst amortisert over deres sivile levetid.
                                 </p>
                                 <p>
-                                    Når et slikt kjøretøy konverteres til en B-Zero racerbil, <strong>nullstilles i realiteten kravet til inkorporert karbon</strong>. Bilen strippes for overflødig vekt, og de gjenbrukte delene (interiør, lykter, seter) selges på bruktmarkedet, noe som understøtter den bredere sirkulærøkonomien. B-Zero beviser at bevaring av eksisterende maskinvare kan være den mest effektive formen for bærekraft.
+                                    Når et slikt kjøretøy konverteres til en B-Zero-racerbil, <strong>reduseres behovet for nytt inkorporert karbon til et minimum</strong> – i hovedsak begrenset til sikkerhetsbur og påkrevd sikkerhetsutstyr. Bilen strippes for overflødig vekt, og overflødige deler (interiør, lykter, seter) selges videre på bruktmarkedet, noe som forlenger levetiden til andre biler i drift og understøtter sirkulærøkonomien.
                                 </p>
 
                                 <div className="my-8">
@@ -133,9 +136,9 @@ export default function BaerekraftPage() {
                                                 </tr>
                                                 <tr>
                                                     <td className="px-6 py-4 font-semibold text-slate-800">Produksjonsutslipp (Estimat)</td>
-                                                    <td className="px-6 py-4">&gt; 10 tonn CO2e</td>
-                                                    <td className="px-6 py-4">&gt; 25 tonn CO2e</td>
-                                                    <td className="px-6 py-4 text-green-700 bg-green-50/50 font-medium">&lt; 0.5 tonn CO2e (Kun veltebur/sikkerhet)</td>
+                                                    <td className="px-6 py-4">15+ tonn CO2e (karbonfiber/spesialproduksjon)</td>
+                                                    <td className="px-6 py-4">18–26 tonn CO2e</td>
+                                                    <td className="px-6 py-4 text-green-700 bg-green-50/50 font-medium">&lt; 0,5 tonn CO2e (Kun veltebur/sikkerhet)</td>
                                                 </tr>
                                                 <tr>
                                                     <td className="px-6 py-4 font-semibold text-slate-800">Behov for resirkulering</td>
@@ -161,7 +164,7 @@ export default function BaerekraftPage() {
                                             className="absolute top-0 left-0 w-full h-full"
                                         ></iframe>
                                     </div>
-                                    <p className="bg-white p-3 text-sm text-slate-500 italic text-center">Løsningen i praksis: En C1 byggemaskin. Slik forvandles en utrangert småbil til en fullblods, ressurseffektiv B-Zero racerbil.</p>
+                                    <p className="bg-white p-3 text-sm text-slate-500 italic text-center">Fra gatebil til løpsbil: Slik forvandles en brukt småbil til en ressurseffektiv B-Zero-racerbil.</p>
                                 </div>
                             </div>
                         </section>
@@ -171,7 +174,7 @@ export default function BaerekraftPage() {
                             <h2 className="text-2xl md:text-3xl font-conthrax tracking-wider text-slate-900 mb-6 border-b-2 border-green-500 inline-block pb-2">Kjøretøydynamikk og dekkforbruk</h2>
                             <div className="prose prose-slate prose-lg max-w-none text-slate-700 font-light leading-relaxed">
                                 <p>
-                                    Dekk utgjør en av de mest problematiske komponentene i motorsportens kretsløp. Slitasjen frigjør mikroplast og partikkelstøv som forurenser naturen. I aerodynamisk avanserte og motorsterke klasser som GT3 river dekkene literally i stykker på mikroskopisk nivå for å gi grep. Et GT3-team i et 24-timersløp kan forbruke over tjue til tretti sett med dekk i løpet av en løpshelg.
+                                    Dekk utgjør en av de mest problematiske komponentene i motorsportens kretsløp. Slitasjen frigjør mikroplast og partikkelstøv som forurenser naturen. I aerodynamisk avanserte og motorsterke klasser som GT3 slites dekkene bokstavelig talt i stykker på mikroskopisk nivå for å gi grep. Et GT3-team i et 24-timersløp kan forbruke over tjue til tretti sett med dekk i løpet av en løpshelg.
                                 </p>
 
                                 <div className="my-10 rounded-2xl overflow-hidden shadow-md">
@@ -185,12 +188,12 @@ export default function BaerekraftPage() {
                                     <p className="bg-white p-3 text-sm text-slate-500 italic text-center">Fravær av høyt effekt-uttak og aerodynamisk trykk sparer drastisk på slitedeler.</p>
                                 </div>
 
-                                <h3 className="font-conthrax text-lg text-slate-800 mb-4">B-Zero og Nankang AS1: Fysikken bak lang levetid</h3>
+                                <h3 className="font-conthrax text-lg text-slate-800 mb-4">B-Zero og Nankang AS-1: Fysikken bak lang levetid</h3>
                                 <p>
-                                    B-Zero eliminerer dette problemet gjennom en radikal reduksjon i vekt, effekt og fravær av aerodynamisk marktrykk. Bilenes 1.0 liters motor leverer beskjedne 68 hestekrefter. Bilene kjøres på et strengt spesifisert enhetsdekk: Nankang AS1 (155/55-14), som i utgangspunktet er et gatedekk.
+                                    B-Zero reduserer dekkslitasjen dramatisk gjennom lav vekt, moderat effekt og fravær av aerodynamisk marktrykk. Bilenes 1,0-liters motor leverer beskjedne 68 hestekrefter, og bilene kjøres på et strengt spesifisert enhetsdekk: Nankang AS-1 (155/55-14), som i utgangspunktet er et slitesterkt gatedekk.
                                 </p>
                                 <p>
-                                    Data fra faktiske løp er slående. I den britiske C1 Racing Club, som B-Zero-reglementet speiler tett , rapporteres det om dekkforbruk som er nesten uforståelig lavt for tradisjonelle motorsportsutøvere. Under ekstrem utholdenhetstesting, som i det prestisjetunge 24-timersløpet på Spa-Francorchamps, fullførte et team hele døgnet ved å bruke kun to sett med dekk. En hel racingsesong i C1-klassen, inkludert flere kortere utholdenhetsløp (3, 4 og 24 timer), forbruker i gjennomsnitt mellom tre og åtte sett med dekk totalt per bil for hele året. Dette betyr at en B-Zero bil gjennom en hel sesong bruker færre dekk enn en GT3-bil bruker under en enkelt kvalifiserings- og treningsdag. Denne drastiske reduksjonen i petrokjemisk forbruk gjør B-Zero til en av de overlegent mest bærekraftige plattformene for motorsport med forbrenningsmotor.
+                                    Data fra faktiske løp er slående. I den britiske C1 Racing Club, som B-Zero-reglementet speiler tett, rapporteres det om et dekkforbruk som er uvanlig lavt i racingsammenheng. Under ekstrem utholdenhetstesting, som i det prestisjetunge 24-timersløpet på Spa-Francorchamps, fullførte et team hele døgnet ved å bruke kun to sett med dekk. En hel racingsesong i C1-klassen, inkludert flere utholdenhetsløp (3, 4 og 24 timer), forbruker i gjennomsnitt mellom tre og åtte sett med dekk totalt per bil for hele året. Dette betyr at en B-Zero-bil gjennom en hel sesong bruker færre dekk enn en GT3-bil bruker under en enkelt kvalifiserings- og treningsdag. Denne drastiske reduksjonen i dekk- og gummiforbruk gjør B-Zero til en av de mest ressursgjerrige plattformene for motorsport med forbrenningsmotor.
                                 </p>
 
                                 <div className="my-8">
@@ -212,7 +215,7 @@ export default function BaerekraftPage() {
                                                 <tr className="">
                                                     <td className="px-6 py-4 font-semibold text-slate-800">Dekkdimensjon og type</td>
                                                     <td className="px-6 py-4">Svært brede, myke racing slicks (eks. Pirelli P Zero)</td>
-                                                    <td className="px-6 py-4 bg-green-50/30 text-green-800">Smale 155/55-14 (Nankang AS1 gatedekk)</td>
+                                                    <td className="px-6 py-4 bg-green-50/30 text-green-800">Smale 155/55-14 (Nankang AS-1 gatedekk)</td>
                                                 </tr>
                                                 <tr className="">
                                                     <td className="px-6 py-4 font-semibold text-slate-800">Forbruk i sprintløp (helg)</td>
@@ -245,10 +248,10 @@ export default function BaerekraftPage() {
                                     Moderne racerbiler benytter ofte svært rike drivstoffblandinger for å holde motoren avkjølt, noe som fører til skyhøye utslipp og forbruk (ofte 40 til 60 liter per 100 km).
                                 </p>
                                 <p>
-                                    I B-Zero er motoren den viden anerkjente og driftssikre 1KR-FE-motoren (1.0 liter, naturlig aspirert). Reglementet slår kompromissløst fast at trimming er forbudt. Bilenes Motorstyreenhet (ECU) er plombert med fabrikkens strenge utslippskrav for gatebruk i behold.
+                                    I B-Zero er motoren den viden anerkjente og driftssikre 1KR-FE-motoren (1,0 liter, naturlig aspirert). Reglementet slår kompromissløst fast at effekttrimming er forbudt. Bilenes motorstyreenhet (ECU) er plombert med en felles enhets-map som ikke er laget for økt effekt, men utelukkende for å sikre lik ytelse mellom bilene. Samtidig forblir motorens grunnkonstruksjon og utslippsrensing i behold.
                                 </p>
                                 <p>
-                                    Empiriske data viser at bilene, selv når de kjøres med flat pedal på en lukket raceway, nøyer seg med i underkant av <strong>7 liter per 100 kilometer</strong>. De benytter helt standard drivstoff (pumpebensin), og unngår urene &quot;race fuels&quot; med syntetiske tilsetninger. Depotpåfyllingen benytter lekkasjesikre kanner (Tuff Jugs) som forsegles mot avdamping (VOC-utslipp).
+                                    Erfaringer fra norske løp viser at bilene, selv når de kjøres med full innsats på lukket asfaltbane, kjører <strong>om lag 3 timer på én standard 35-liters bensintank</strong> – tilsvarende rundt 11–12 liter per time. De benytter helt vanlig pumpebensin fra bensinstasjonen, uten behov for spesialblandet racingbensin. Depotpåfyllingen skjer med lekkasjesikre kanner (Tuff Jugs) som minimerer søl og fordamping (VOC-utslipp).
                                 </p>
                             </div>
                         </section>
@@ -258,10 +261,10 @@ export default function BaerekraftPage() {
                             <h2 className="text-2xl md:text-3xl font-conthrax tracking-wider text-slate-900 mb-6 border-b-2 border-green-500 inline-block pb-2">Den akustiske økologien</h2>
                             <div className="prose prose-slate prose-lg max-w-none text-slate-700 font-light leading-relaxed">
                                 <p>
-                                    I B-Zero er den akustiske signaturen fundamentalt annerledes, noe som gjør klassen til et unikt miljøtiltak. Den tresylindrede 1KR-FE-motoren produserer i utgangspunktet et svært lavt lydtrykk. Ettersom reglementet ikke tillater modifikasjoner som øker motorens effekt, forblir eksosutløpet og lydsignaturen tett opp mot en standard gatebil. Faktiske støymålinger av B-Zero biler på banen ligger på under 80 desibel, noe som i racingsammenheng er oppsiktsvekkende lavt og med bred margin befinner seg under 100 dB-grensen.
+                                    I B-Zero er den akustiske signaturen fundamentalt annerledes, noe som gjør klassen til et svært nabo- og miljøvennlig alternativ. Den tresylindrede 1KR-FE-motoren produserer i utgangspunktet et svært lavt lydtrykk. Ettersom reglementet ikke tillater modifikasjoner som øker motorens effekt, forblir eksosutløpet og lydsignaturen tett opp mot en standard gatebil. Faktiske støymålinger utført av tekniske kontrollører viser at B-Zero-biler ligger på under 80 desibel, noe som i racingsammenheng er oppsiktsvekkende lavt – med mer enn 20 dB margin ned fra NBFs generelle grense på 100 dB.
                                 </p>
                                 <p>
-                                    Den miljømessige gevinsten her er betydelig for baneanleggenes overlevelse. Fordi bilene er stillegående, spiser de ikke av banens "støykvote". Dette innebærer at anlegg som Vålerbanen eller Sokndal (Motorcenter Norway) kan arrangere store felt med B-Zero-biler – for eksempel løp med mange titalls biler som kjører utholdenhetsløp over flere timer – uten å forstyrre den støyfølsomme bebyggelsen i nærområdet. Denne akustiske diskresjonen sikrer at motorsport kan fungere i harmoni med sine omgivelser, reduserer antall naboklager, og demonstrerer en form for sosial og miljømessig bærekraft som er avgjørende for idrettens fremtidige legitimitet i Norge.
+                                    Den miljømessige gevinsten her er betydelig for baneanleggenes overlevelse. Fordi bilene er stillegående, spiser de ikke av banens «støykvote». Dette innebærer at anlegg som Vålerbanen eller Sokndal (Motorcenter Norway) kan arrangere store felt med B-Zero-biler – for eksempel løp med mange titalls biler som kjører utholdenhetsløp over flere timer – uten å forstyrre den støyfølsomme bebyggelsen i nærområdet. Denne akustiske diskresjonen sikrer at motorsport kan fungere i harmoni med sine omgivelser, reduserer antall naboklager, og demonstrerer en form for sosial og miljømessig bærekraft som er avgjørende for idrettens fremtidige legitimitet i Norge.
                                 </p>
 
                                 <div className="my-8">
@@ -311,7 +314,7 @@ export default function BaerekraftPage() {
                                     Motorsport blir stadig dyrere, noe som stopper rekrutteringen. B-Zero er designet for å demokratisere sporten, hvor man ikke kan kjøpe seg til fordeler ved hjelp av teknologi. Det strenge regelverket mot modifikasjoner holder prisene på bakken, og sjåførens ferdigheter avgjør alt.
                                 </p>
                                 <p>
-                                    Utholdenhetsformatet utdanner i tillegg førerne i <strong>mekanisk sympati</strong>: de drilles i å konsentrere seg om dekk, bremser og utstyr slik at bilene overlever mange times løp, noe som skaper et mentalt skifte bort fra bruk-og-kast-mentaliteten i tradisjonelle sprintløp.
+                                    Utholdenhetsformatet utdanner i tillegg førerne i <strong>mekanisk sympati</strong>: de drilles i å ta vare på dekk, bremser og utstyr slik at bilene overlever mange timers løp, noe som skaper et mentalt skifte bort fra bruk-og-kast-mentaliteten i tradisjonelle sprintløp.
                                 </p>
                             </div>
                         </section>
@@ -326,7 +329,7 @@ export default function BaerekraftPage() {
                                 <div className="bg-white border-l-4 border-green-500 p-6 my-8 rounded-md shadow-md">
                                     <h4 className="font-conthrax text-slate-900 text-lg mb-2">Fra bane til rallyskogen</h4>
                                     <p className="mb-0">
-                                        Som et ekstremt bevis på ressursutnyttelse har B-Zero-konseptet også ekspandert til rallyskogen (B-Zero Rally). Med de eksakt samme bilene og minimal påbygging kan førere benytte plattformen over to utvidt forskjellige disipliner, noe som reduserer maskinparkbehovet vesentlig.
+                                        Som et konkret bevis på ressursutnyttelse har B-Zero-konseptet også ekspandert til rallyskogen (B-Zero Rally). Med de samme bilene og begrenset påbygging kan førere benytte plattformen på tvers av to vidt forskjellige disipliner, noe som reduserer behovet for flere spesialbygde biler vesentlig.
                                     </p>
                                 </div>
                             </div>
@@ -337,13 +340,13 @@ export default function BaerekraftPage() {
                             <h2 className="text-2xl md:text-3xl font-conthrax tracking-wider text-slate-900 mb-6 border-b-2 border-green-500 inline-block pb-2">Konklusjon</h2>
                             <div className="prose prose-slate prose-lg max-w-none text-slate-700 font-light leading-relaxed">
                                 <p className="font-semibold text-xl text-slate-800">
-                                    Norges Bilsportforbund har uttalt at man ønsker å gjøre norsk bilsport til verdens mest miljøvennlige idrett. B-Zero fremstår som selve gullstandarden for hvordan dette kan realiseres.
+                                    Norges Bilsportforbund har FIAs høyeste miljøakkreditering og jobber målrettet for å redusere sportens miljøavtrykk. B-Zero viser hvordan dette kan realiseres i breddeidretten i dag – ikke bare i fremtiden.
                                 </p>
                                 <p>
-                                    Mens bilindustrien stirrer blindt mot litiumutvinning og massiv karbongjeld, upcycler B-Zero fullt fungerende småbiler med null inkorporert karbon. 7 liters bensinforbruk på løp, nesten ufattelig lang levetid på dekk, drastisk redusert partikkelutslipp og et lydnivå under 80 desibel vitner om en sirkulær genistrek.
+                                    Mens store deler av nybil- og motorsportindustrien fokuserer på ressurskrevende nyproduksjon og tunge batteripakker som sjelden rekker å tjene inn sitt eget klimaavtrykk på bane, gjenbruker B-Zero eksisterende småbiler med minimalt nytt produksjonsavtrykk. Rundt 3 timers kjøretid på én vanlig bensintank, svært lang levetid på dekk, lavt partikkelutslipp og et lydnivå under 80 desibel gjør klassen til et sterkt eksempel på praktisk sirkulærøkonomi i motorsport.
                                 </p>
                                 <p>
-                                    B-Zero beviser vitenskapelig og empirisk at den grønneste racerbilen, er den som allerede eksisterer.
+                                    B-Zero viser i praksis at den mest bærekraftige racerbilen ofte er den som allerede er produsert.
                                 </p>
                             </div>
 
@@ -356,7 +359,7 @@ export default function BaerekraftPage() {
                                     <div>
                                         <h3 className="text-slate-900 font-conthrax tracking-wider text-lg mb-2">Bærekraftsrapport</h3>
                                         <p className="text-slate-500 text-sm font-light">
-                                            Bruk lenken til denne artikkelen for å opplyse lokalsamfunn, partnere og bilsport-forbund.
+                                            Bruk lenken til denne artikkelen for å opplyse lokalsamfunn, partnere og bilsportforbund.
                                         </p>
                                     </div>
                                 </div>
@@ -373,18 +376,15 @@ export default function BaerekraftPage() {
                         <section id="referanser" className="scroll-mt-32 pt-16 mt-16 border-t border-slate-200">
                             <h2 className="text-xl md:text-2xl font-conthrax tracking-wider text-slate-800 mb-6">Referanser</h2>
                             <ul className="space-y-3 text-xs md:text-sm text-slate-500 font-light list-decimal list-outside ml-4 max-w-3xl">
-                                <li>Lifecycle emissions - Vehicle Emissions Star Rating (<a href="https://www.vesr.gov.au" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">vesr.gov.au</a>)</li>
-                                <li>The Environmental Impact of Car Manufacturing (<a href="https://mr-key.com" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">mr-key.com</a>)</li>
-                                <li>How sustainable materials are transforming EV production (<a href="https://www.coxautoinc.eu" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">coxautoinc.eu</a>)</li>
-                                <li>Miljø - Norsk bilsport (<a href="https://bilsport.no/om-norsk-bilsport/miljo/" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">bilsport.no</a>)</li>
-                                <li>BÆREKRAFT I NORSK BILSPORT (<a href="https://bilsport.no/wp-content/uploads/2025/06/BAEREKRAFT-I-NORSK-BILSPORT-RAPPORT-2024.pdf" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">Norges Bilsportforbund rapport 2024</a>)</li>
-                                <li>Veileder om behandling av støy - Motorsport (<a href="https://www.miljodirektoratet.no/ansvarsomrader/forurensning/stoy/for-myndigheter/veileder-om-behandling-av-stoy-i-arealplanlegging/stoykilder/10.6-motorsport" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">Miljødirektoratet</a>)</li>
-                                <li>The carbon footprint of electric vehicles (<a href="https://100percentrenewables.com.au" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">100percentrenewables.com.au</a>)</li>
-                                <li>The race to decarbonize electric-vehicle batteries (<a href="https://www.mckinsey.com" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">mckinsey.com</a>)</li>
-                                <li>C1 Racing Club Technical Regulations (<a href="https://c1racing.club" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">c1racing.club</a>)</li>
-                                <li>Toyota Circular Factory: Skal resirkulere 10 000 biler (<a href="https://toyotanews.no" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">toyotanews.no</a>)</li>
-                                <li>NBF Støyreguleringer: Nye emisjonsverdier for støy fra motorsportkjøretøyer</li>
-                                <li>NBF Bilsportboka Teknisk reglement B-Zero 2024-2026 (<a href="https://bilsportboka.no" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">bilsportboka.no</a>)</li>
+                                <li>World Steel Association – Climate change and the production of iron and steel (<a href="https://worldsteel.org/climate-action/climate-change-and-the-production-of-iron-and-steel/" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">worldsteel.org</a>)</li>
+                                <li>International Energy Agency (IEA) – Iron and Steel (<a href="https://www.iea.org/energy-system/industry/steel" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">iea.org</a>)</li>
+                                <li>Polestar / Volvo Cars – Life Cycle Assessment (LCA) (<a href="https://www.polestar.com/global/sustainability/transparency/life-cycle-assessment/" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">polestar.com</a>)</li>
+                                <li>Norges Bilsportforbund – Miljø og bærekraft (<a href="https://bilsport.no/om-norsk-bilsport/miljo/" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">bilsport.no</a>)</li>
+                                <li>Norges Bilsportforbund – Bærekraft i norsk bilsport, rapport 2024 (<a href="https://bilsport.no/wp-content/uploads/2025/06/BAEREKRAFT-I-NORSK-BILSPORT-RAPPORT-2024.pdf" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">PDF</a>)</li>
+                                <li>Miljødirektoratet – Veileder om behandling av støy: Motorsport (<a href="https://www.miljodirektoratet.no/ansvarsomrader/forurensning/stoy/for-myndigheter/veileder-om-behandling-av-stoy-i-arealplanlegging/stoykilder/10.6-motorsport" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">miljodirektoratet.no</a>)</li>
+                                <li>NBF Bilsportboka – § 303 Bestemmelser om lydmåling og vektkontroll &amp; Teknisk reglement B-Zero (<a href="https://bilsportboka.no" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">bilsportboka.no</a>)</li>
+                                <li>C1 Racing Club – Technical Regulations (<a href="https://c1racing.club" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">c1racing.club</a>)</li>
+                                <li>Toyota Circular Factory – Resirkulering og gjenbruk av biler (<a href="https://toyotanews.no" target="_blank" rel="noreferrer" className="text-green-600 hover:underline">toyotanews.no</a>)</li>
                             </ul>
                         </section>
                     </div>

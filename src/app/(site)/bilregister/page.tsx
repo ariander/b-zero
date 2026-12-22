@@ -8,7 +8,7 @@ const builtCarsCount = cars.filter((car) => !car.reserved).length;
 
 export const metadata = {
     title: 'Bilregister | B-Zero Racing',
-    description: `Oversikt over alle ${builtCarsCount} bygde B-Zero-biler i Norge for racing og rally — startnummer, registreringsnummer, eiere og biltype.`,
+    description: `Oversikt over de ${builtCarsCount} bygde B-Zero-bilene vi kjenner til i Norge for racing og rally — startnummer, registreringsnummer, eiere og biltype.`,
 };
 
 const sortedCars = [...cars].sort((a, b) => {
@@ -46,7 +46,7 @@ export default function BilregisterPage() {
                         Bilregister
                     </h1>
                     <p className="text-xl text-slate-300 font-light leading-relaxed">
-                        Oversikt over alle <strong className="font-bold text-white">{builtCarsCount}</strong> bygde B-Zero-biler i Norge for racing og rally — med startnummer, reg.nr., eier og biltype.
+                        Oversikt over de <strong className="font-bold text-white">{builtCarsCount}</strong> bygde B-Zero-bilene vi kjenner til i Norge for racing og rally — med startnummer, reg.nr., eier og biltype.
                     </p>
                 </div>
             </section>
