@@ -1,32 +1,42 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Car, ArrowRight } from '@phosphor-icons/react/dist/ssr';
-import CarRegistry from './CarRegistry';
-import { cars } from './data';
+import { getCars } from '@/sanity/lib/client';
+import CarRegistry, { type CarEntry } from './CarRegistry';
 
-const builtCarsCount = cars.filter((car) => !car.reserved).length;
+export async function generateMetadata() {
+    const cars: CarEntry[] = await getCars();
+    const builtCarsCount = cars.filter((car) => !car.reserved).length;
 
-export const metadata = {
-    title: 'Bilregister | B-Zero Racing',
-    description: `Oversikt over de ${builtCarsCount} bygde B-Zero-bilene vi kjenner til i Norge for racing og rally — startnummer, registreringsnummer, eiere og biltype.`,
-};
+    return {
+        title: 'Bilregister | B-Zero Racing',
+        description: `Oversikt over de ${builtCarsCount} bygde B-Zero-bilene vi kjenner til i Norge for racing og rally — startnummer, registreringsnummer, eiere og biltype.`,
+    };
+}
 
-const sortedCars = [...cars].sort((a, b) => {
-    if (a.startNumber && b.startNumber) {
-        const numA = parseInt(a.startNumber, 10);
-        const numB = parseInt(b.startNumber, 10);
-        if (!isNaN(numA) && !isNaN(numB) && numA !== numB) return numA - numB;
-        return a.startNumber.localeCompare(b.startNumber, 'nb');
-    }
-    if (a.startNumber) return -1;
-    if (b.startNumber) return 1;
+function sortCars(cars: CarEntry[]): CarEntry[] {
+    return [...cars].sort((a, b) => {
+        if (a.startNumber && b.startNumber) {
+            const numA = parseInt(a.startNumber, 10);
+            const numB = parseInt(b.startNumber, 10);
+            if (!isNaN(numA) && !isNaN(numB) && numA !== numB) return numA - numB;
+            return a.startNumber.localeCompare(b.startNumber, 'nb');
+        }
+        if (a.startNumber) return -1;
+        if (b.startNumber) return 1;
 
-    const ownerCompare = (a.owner ?? '').localeCompare(b.owner ?? '', 'nb');
-    if (ownerCompare !== 0) return ownerCompare;
-    return (a.regNumber ?? '').localeCompare(b.regNumber ?? '', 'nb');
-});
+        const ownerA = a.owner ?? a.driver?.name ?? '';
+        const ownerB = b.owner ?? b.driver?.name ?? '';
+        const ownerCompare = ownerA.localeCompare(ownerB, 'nb');
+        if (ownerCompare !== 0) return ownerCompare;
+        return (a.regNumber ?? '').localeCompare(b.regNumber ?? '', 'nb');
+    });
+}
 
-export default function BilregisterPage() {
+export default async function BilregisterPage() {
+    const cars: CarEntry[] = await getCars();
+    const sortedCars = sortCars(cars);
+    const builtCarsCount = sortedCars.filter((car) => !car.reserved).length;
     return (
         <div className="bg-slate-100 min-h-screen">
             {/* Hero Section */}

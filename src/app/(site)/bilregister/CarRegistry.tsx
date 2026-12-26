@@ -1,8 +1,25 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { MagnifyingGlass, XCircle, Car, FlagCheckered, TreeEvergreen, BookmarkSimple } from '@phosphor-icons/react';
-import type { CarEntry, CarLicense } from './data';
+import Link from 'next/link';
+import { MagnifyingGlass, XCircle, Car, FlagCheckered, TreeEvergreen, BookmarkSimple, ArrowUpRight } from '@phosphor-icons/react';
+import type { CarLicense, CarModel } from './data';
+
+export interface CarDriverRef {
+    name: string;
+    slug: string | null;
+}
+
+export interface CarEntry {
+    _id?: string;
+    startNumber?: string | null;
+    regNumber?: string | null;
+    carModel?: CarModel | null;
+    owner?: string | null;
+    license: CarLicense;
+    reserved?: boolean | null;
+    driver?: CarDriverRef | null;
+}
 
 type LicenseFilter = 'all' | 'racing' | 'rally' | 'reserved';
 type ModelFilter = 'all' | 'Citroën C1' | 'Toyota Aygo' | 'Peugeot 107';
@@ -19,10 +36,42 @@ const MODEL_FILTERS: { id: ModelFilter; label: string }[] = [
 ];
 
 function getCarKey(car: CarEntry, idx: number): string {
+    if (car._id) return car._id;
     return `${car.license}-${car.reserved ? 'reserved' : 'built'}-${car.startNumber ?? 'nostart'}-${car.regNumber ?? 'noreg'}-${idx}`;
 }
 
-function CarModelBadge({ model, reserved }: { model?: string; reserved?: boolean }) {
+function OwnerCell({ car }: { car: CarEntry }) {
+    const displayName = car.owner || car.driver?.name;
+
+    if (!displayName) {
+        return (
+            <span className="text-slate-400 font-normal italic text-sm md:text-base">
+                Ikke oppgitt
+            </span>
+        );
+    }
+
+    if (car.driver?.slug) {
+        return (
+            <Link
+                href={`/sjaforer/${car.driver.slug}`}
+                className="inline-flex items-center gap-1 text-slate-900 hover:text-brand-red transition-colors group"
+                title={`Se sjåførprofil for ${car.driver.name}`}
+            >
+                <span className="group-hover:underline underline-offset-4">{displayName}</span>
+                <ArrowUpRight
+                    size={15}
+                    weight="bold"
+                    className="text-slate-400 group-hover:text-brand-red shrink-0 transition-colors"
+                />
+            </Link>
+        );
+    }
+
+    return <>{displayName}</>;
+}
+
+function CarModelBadge({ model, reserved }: { model?: string | null; reserved?: boolean | null }) {
     if (!model && reserved) {
         return <span className="text-slate-400 text-xs font-normal italic whitespace-nowrap">Ikke bygget</span>;
     }
@@ -49,7 +98,7 @@ function CarModelBadge({ model, reserved }: { model?: string; reserved?: boolean
     );
 }
 
-function LicenseBadge({ license, reserved }: { license: CarLicense; reserved?: boolean }) {
+function LicenseBadge({ license, reserved }: { license: CarLicense; reserved?: boolean | null }) {
     if (reserved) {
         return (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-dashed bg-white text-slate-700 border-slate-400 whitespace-nowrap">
@@ -162,6 +211,7 @@ export default function CarRegistry({ cars }: Props) {
                     car.regNumber || '',
                     car.regNumber ? car.regNumber.replace(/\s+/g, '') : '',
                     car.owner || '',
+                    car.driver?.name || '',
                     car.carModel || '',
                     car.license === 'kombi' ? 'racing rally kombi kombilisens' : car.license,
                     car.reserved ? 'reservert reserverte' : '',
@@ -429,11 +479,7 @@ export default function CarRegistry({ cars }: Props) {
                                             <CarIdentifier car={car} licenseFilter={licenseFilter} />
                                         </td>
                                         <td className="py-4 px-5 text-base md:text-lg font-bold text-slate-900">
-                                            {car.owner || (
-                                                <span className="text-slate-400 font-normal italic text-sm md:text-base">
-                                                    Ikke oppgitt
-                                                </span>
-                                            )}
+                                            <OwnerCell car={car} />
                                         </td>
                                         <td className="py-4 px-5">
                                             <LicenseBadge license={car.license} reserved={car.reserved} />
@@ -461,11 +507,7 @@ export default function CarRegistry({ cars }: Props) {
                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                                     <CarIdentifier car={car} licenseFilter={licenseFilter} />
                                     <div className="text-base font-bold text-slate-900 min-w-0">
-                                        {car.owner || (
-                                            <span className="text-slate-400 font-normal italic text-sm">
-                                                Ikke oppgitt
-                                            </span>
-                                        )}
+                                        <OwnerCell car={car} />
                                     </div>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-1.5">

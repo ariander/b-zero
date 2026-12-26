@@ -393,3 +393,21 @@ export async function getRentals() {
     }
   `, {}, { next: { tags: ['rentalAd'] } });
 }
+
+export async function getCars() {
+  return client.fetch(`
+    *[_type == "car" && !(_id in path("drafts.**"))] {
+      _id,
+      startNumber,
+      regNumber,
+      carModel,
+      owner,
+      license,
+      reserved,
+      driver->{
+        name,
+        "slug": slug.current
+      }
+    }
+  `, {}, { next: { tags: ['car', 'driver'] } });
+}
