@@ -40,7 +40,16 @@ export default async function DriverPage({ params }: { params: Promise<{ slug: s
                         <div className="absolute inset-0 bg-linear-to-t from-neutral-950 via-neutral-950/50 to-transparent bg-blend-multiply" />
                     </div>
                 ) : (
-                    <div className="absolute inset-0 bg-slate-800" />
+                    <div className="absolute inset-0">
+                        <Image
+                            src="/car-placeholder.jpg"
+                            alt={`Ingen bilde lastet opp av bilen til ${driver.name}`}
+                            fill
+                            priority
+                            className="object-cover object-center opacity-85"
+                        />
+                        <div className="absolute inset-0 bg-linear-to-t from-neutral-950 via-neutral-950/60 to-neutral-950/25" />
+                    </div>
                 )}
                 <div className="relative z-20 w-full max-w-6xl mx-auto px-6 pb-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
                     <div className="flex-1">
